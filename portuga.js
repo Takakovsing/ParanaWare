@@ -2,580 +2,648 @@
 (() => {
   "use strict";
 
-  // PORTUGA HUB — VISUAL
-  // 1. RedaçãoWare = Script 1
-  // 2. LeiaWare = Script 2
-  // 3. QuizizzWare = Script 3
+  document.querySelector("#PORTUGA_HUB")?.remove();
+  document.querySelector("#PORTUGA_MODULE")?.remove();
+  document.querySelector("#PORTUGA_STYLE")?.remove();
 
-  document.getElementById("PORTUGA_HUB")?.remove();
-  document.getElementById("PORTUGA_MODULE")?.remove();
-  document.getElementById("PORTUGA_HUB_STYLE")?.remove();
-  document.getElementById("PORTUGA_MODULE_STYLE")?.remove();
+  const style = document.createElement("style");
+  style.id = "PORTUGA_STYLE";
 
-  const css = document.createElement("style");
-  css.id = "PORTUGA_HUB_STYLE";
-
-  css.textContent = `
+  style.textContent = `
     #PORTUGA_HUB, #PORTUGA_MODULE {
-      box-sizing: border-box;
       font-family: Arial, sans-serif;
       color: white;
+      box-sizing: border-box;
     }
 
     #PORTUGA_HUB *, #PORTUGA_MODULE * {
       box-sizing: border-box;
     }
 
-    #PORTUGA_HUB {
-      position: fixed;
-      z-index: 2147483646;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: min(390px, calc(100vw - 24px));
-      padding: 22px;
+    #PORTUGA_HUB, #PORTUGA_MODULE {
+      background: rgba(15,16,22,.78);
+      backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      border: 1px solid #ffffff30;
+      box-shadow: 0 20px 70px #000b, inset 0 1px #ffffff25;
       overflow: hidden;
-      border: 1px solid #ffffff35;
-      border-radius: 23px;
-      background: rgba(18,18,23,.76);
-      backdrop-filter: blur(25px) saturate(160%);
-      -webkit-backdrop-filter: blur(25px) saturate(160%);
-      box-shadow: 0 20px 70px #000a, inset 0 1px 1px #ffffff30;
       isolation: isolate;
     }
 
-    #PORTUGA_HUB::before,
-    #PORTUGA_MODULE::before {
+    #PORTUGA_HUB {
+      position: fixed;
+      z-index: 2147483646;
+      width: min(390px, calc(100vw - 24px));
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%,-50%);
+      padding: 20px;
+      border-radius: 23px;
+    }
+
+    #PORTUGA_HUB::before, #PORTUGA_MODULE::before {
       content: "";
       position: absolute;
       inset: -100%;
       z-index: -1;
       pointer-events: none;
       background: conic-gradient(
-        from 0deg,
-        transparent,
-        #ffffff18,
-        transparent,
-        #ffffff20,
-        transparent
+        transparent, #ffffff20, transparent, #ffffff12, transparent
       );
-      animation: pghRotate 12s linear infinite;
+      animation: liquidTurn 12s linear infinite;
     }
 
-    @keyframes pghRotate {
+    @keyframes liquidTurn {
       to { transform: rotate(360deg); }
     }
 
-    .pghBlob {
+    .liquidBlob {
       position: absolute;
-      z-index: -1;
-      width: 170px;
-      height: 170px;
+      width: 160px;
+      height: 160px;
       border-radius: 50%;
-      filter: blur(45px);
-      opacity: .24;
+      filter: blur(48px);
+      opacity: .25;
+      z-index: -1;
       pointer-events: none;
-      animation: pghFloat 7s ease-in-out infinite alternate;
+      animation: liquidFloat 8s ease-in-out infinite alternate;
     }
 
-    .pghBlob.one {
-      background: #a5a5ff;
+    .liquidBlob.a {
+      background: #8b8bff;
       top: -90px;
-      left: -70px;
+      left: -80px;
     }
 
-    .pghBlob.two {
-      background: #6b9cff;
-      right: -80px;
+    .liquidBlob.b {
+      background: #579cff;
+      right: -90px;
       bottom: -100px;
-      animation-delay: -3s;
+      animation-delay: -4s;
     }
 
-    @keyframes pghFloat {
-      to { transform: translate(35px,25px) scale(1.25); }
+    @keyframes liquidFloat {
+      to { transform: translate(35px,25px) scale(1.3); }
     }
 
-    .pghHeader {
+    .hubHeading {
       text-align: center;
-      margin-bottom: 23px;
+      margin-bottom: 22px;
     }
 
-    .pghBrand {
+    .hubHeading strong {
+      display: block;
       font-size: 23px;
-      font-weight: 900;
       letter-spacing: 3px;
     }
 
-    .pghSubtitle {
-      color: #aaaab7;
-      font-size: 11px;
+    .hubHeading small {
+      display: block;
+      color: #aaa;
+      font-size: 10px;
+      letter-spacing: 2px;
       margin-top: 7px;
-      letter-spacing: 1.5px;
     }
 
-    .pghGrid {
+    .hubGrid {
       display: grid;
-      grid-template-columns: repeat(3,minmax(0,1fr));
+      grid-template-columns: repeat(3,1fr);
       gap: 10px;
     }
 
-    .pghTile {
+    .hubTile {
       aspect-ratio: 1;
-      min-width: 0;
-      border: 1px solid #ffffff30;
-      border-radius: 15px;
-      background: linear-gradient(145deg,#ffffff20,#ffffff06);
-      color: white;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       gap: 12px;
+      border: 1px solid #ffffff30;
+      border-radius: 15px;
+      background: linear-gradient(145deg,#ffffff20,#ffffff06);
+      color: white;
       cursor: pointer;
       transition: .2s;
-      -webkit-tap-highlight-color: transparent;
     }
 
-    .pghTile:active {
+    .hubTile:active {
       transform: scale(.94);
-      background: #ffffff35;
     }
 
-    .pghIcon {
-      width: 39px;
-      height: 39px;
+    .hubIcon {
+      width: 42px;
+      height: 42px;
+      border: 1px solid #ffffff35;
+      background: #ffffff12;
+      border-radius: 13px;
       display: grid;
       place-items: center;
-      border: 1px solid #ffffff35;
-      border-radius: 12px;
-      background: #ffffff12;
-      font-size: 20px;
+      font-size: 21px;
     }
 
-    .pghName {
+    .hubTile span:last-child {
       font-size: 10px;
-      font-weight: 800;
-      text-align: center;
+      font-weight: bold;
     }
 
-    .pghFooter {
+    .hubFooter {
       text-align: center;
-      color: #777783;
-      font-size: 10px;
+      color: #777;
+      font-size: 9px;
+      letter-spacing: 2px;
       margin-top: 19px;
-      letter-spacing: 1px;
     }
 
     #PORTUGA_MODULE {
       position: fixed;
       z-index: 2147483646;
+      width: min(370px, calc(100vw - 20px));
+      max-height: calc(100dvh - 24px);
+      overflow-y: auto;
       top: 50%;
       left: 50%;
       transform: translate(-50%,-50%);
-      width: min(355px,calc(100vw - 22px));
-      max-height: calc(100dvh - 30px);
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding: 17px;
-      border: 1px solid #ffffff35;
-      border-radius: 21px;
-      background: rgba(15,15,20,.82);
-      backdrop-filter: blur(25px) saturate(160%);
-      -webkit-backdrop-filter: blur(25px) saturate(160%);
-      box-shadow: 0 20px 70px #000b,inset 0 1px 1px #ffffff30;
-      isolation: isolate;
+      border-radius: 22px;
+      padding: 16px;
     }
 
-    .pghModuleHeader {
+    .moduleTop {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 13px;
+      align-items: center;
+      margin-bottom: 14px;
       cursor: grab;
       touch-action: none;
     }
 
-    .pghModuleTitle {
-      font-size: 17px;
-      font-weight: 900;
-      letter-spacing: 1.2px;
+    .moduleTop strong {
+      font-size: 16px;
+      letter-spacing: 1.5px;
     }
 
-    .pghClose {
-      width: 29px;
-      height: 29px;
-      border: 1px solid #ffffff25;
-      border-radius: 9px;
-      background: #ffffff10;
+    .closeModule {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: #ffffff12;
+      border: 1px solid #ffffff30;
       color: white;
-      font-size: 17px;
+      font-size: 18px;
       cursor: pointer;
     }
 
-    .pghLine {
+    .moduleLine {
       height: 1px;
-      margin-bottom: 14px;
       background: linear-gradient(90deg,transparent,#ffffff55,transparent);
+      margin-bottom: 15px;
     }
 
-    .pghLabel {
-      display: block;
-      color: #aaaab5;
+    .guiSection {
+      border: 1px solid #ffffff20;
+      background: #ffffff08;
+      border-radius: 13px;
+      padding: 12px;
+      margin-bottom: 11px;
+    }
+
+    .guiSectionTitle {
       font-size: 9px;
       font-weight: bold;
-      letter-spacing: 1.2px;
-      margin: 13px 0 7px;
+      color: #aaa;
+      letter-spacing: 1.5px;
+      margin-bottom: 10px;
     }
 
-    .pghButton {
-      width: 100%;
-      min-height: 39px;
-      margin-top: 8px;
-      padding: 10px;
-      border: 1px solid #ffffff24;
-      border-radius: 10px;
+    .guiButton {
+      min-height: 38px;
+      border: 1px solid #ffffff28;
       background: linear-gradient(135deg,#ffffff1c,#ffffff08);
-      color: #eee;
-      font-size: 11px;
+      border-radius: 10px;
+      color: white;
+      font-size: 10px;
       font-weight: bold;
-      letter-spacing: .5px;
+      padding: 10px;
       cursor: pointer;
       transition: .15s;
     }
 
-    .pghButton.primary {
-      background: linear-gradient(110deg,#fff,#c7c7d0);
+    .guiButton:active {
+      transform: scale(.96);
+      background: #ffffff30;
+    }
+
+    .guiButton.primary {
+      background: linear-gradient(110deg,#fff,#bfc2d0);
       color: #111;
     }
 
-    .pghButton:active {
-      transform: scale(.97);
-      filter: brightness(1.3);
+    .guiButton.full {
+      width: 100%;
+      margin-top: 7px;
     }
 
-    .pghInput, .pghArea {
-      display: block;
+    .guiInput, .guiSelect, .guiArea {
       width: 100%;
-      padding: 10px;
-      border: 1px solid #ffffff20;
+      border: 1px solid #ffffff25;
       border-radius: 9px;
       background: #0005;
-      color: #eee;
-      font: 11px Arial,sans-serif;
+      color: white;
+      padding: 11px;
+      font-size: 11px;
       outline: none;
     }
 
-    .pghInput:focus, .pghArea:focus {
-      border-color: #ffffff80;
-    }
-
-    .pghArea {
-      min-height: 65px;
+    .guiArea {
+      min-height: 85px;
       resize: vertical;
     }
 
-    .pghRow {
+    .guiInput:focus, .guiSelect:focus, .guiArea:focus {
+      border-color: #ffffff80;
+    }
+
+    .guiSelect option {
+      background: #17171d;
+      color: white;
+    }
+
+    .guiToggle {
       display: flex;
       align-items: center;
-      gap: 9px;
-      padding: 10px;
-      margin-top: 7px;
-      border: 1px solid #ffffff1c;
-      border-radius: 9px;
-      background: #ffffff09;
-      color: #ddd;
-      font-size: 11px;
-      font-weight: bold;
-    }
-
-    .pghCheck {
-      accent-color: white;
-      width: 15px;
-      height: 15px;
-    }
-
-    .pghStatus {
-      margin-top: 11px;
-      padding: 9px;
-      border: 1px solid #ffffff15;
-      border-radius: 9px;
-      background: #ffffff08;
-      color: #a5a5af;
-      text-align: center;
-      font-size: 10px;
-    }
-
-    .pghResult {
-      min-height: 75px;
+      justify-content: space-between;
+      gap: 10px;
       padding: 10px;
       border: 1px solid #ffffff18;
+      background: #ffffff08;
       border-radius: 9px;
-      background: #0004;
-      color: #aaa;
-      font-size: 11px;
-      line-height: 1.5;
+      font-size: 10px;
+      margin-top: 7px;
     }
 
-    .pghImage {
-      padding: 15px;
-      border: 1px dashed #ffffff35;
-      border-radius: 10px;
-      background: #ffffff08;
-      text-align: center;
-      color: #aaa;
-      font-size: 11px;
+    .guiToggle input {
+      width: 17px;
+      height: 17px;
+      accent-color: white;
+    }
+
+    .guiGrid {
+      display: grid;
+      grid-template-columns: repeat(2,1fr);
+      gap: 8px;
+    }
+
+    .guiSquare {
+      min-height: 70px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid #ffffff25;
+      border-radius: 11px;
+      background: #ffffff0c;
+      color: white;
+      font-size: 10px;
       cursor: pointer;
     }
 
-    .pghImage:active {
-      background: #ffffff18;
+    .guiSquare b {
+      font-size: 19px;
+    }
+
+    .guiSquare:active {
+      background: #ffffff28;
+      transform: scale(.97);
+    }
+
+    .guiPreview {
+      min-height: 105px;
+      border: 1px solid #ffffff20;
+      border-radius: 10px;
+      background: #0005;
+      padding: 12px;
+      color: #aaa;
+      font-size: 11px;
+    }
+
+    .guiUpload {
+      min-height: 100px;
+      border: 1px dashed #ffffff45;
+      border-radius: 12px;
+      background: #ffffff08;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: #aaa;
+      cursor: pointer;
+    }
+
+    .guiUpload b {
+      font-size: 27px;
+      color: white;
+    }
+
+    .guiStatus {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #aaa;
+      font-size: 10px;
+      padding: 9px;
+      border-radius: 9px;
+      background: #ffffff08;
+    }
+
+    .guiDot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #999;
+    }
+
+    .guiResult {
+      min-height: 75px;
+      border: 1px solid #ffffff20;
+      border-radius: 10px;
+      background: #0005;
+      padding: 11px;
+      color: #aaa;
+      font-size: 11px;
+    }
+
+    @media(max-width:350px) {
+      #PORTUGA_HUB { padding: 14px; }
+      .hubGrid { gap: 6px; }
+      .hubTile span:last-child { font-size: 9px; }
     }
   `;
 
-  document.head.appendChild(css);
+  document.head.appendChild(style);
 
   const hub = document.createElement("div");
   hub.id = "PORTUGA_HUB";
 
   hub.innerHTML = `
-    <div class="pghBlob one"></div>
-    <div class="pghBlob two"></div>
+    <div class="liquidBlob a"></div>
+    <div class="liquidBlob b"></div>
 
-    <div class="pghHeader">
-      <div class="pghBrand">PORTUGA HUB</div>
-      <div class="pghSubtitle">SELECIONE UMA INTERFACE</div>
+    <div class="hubHeading">
+      <strong>PORTUGA HUB</strong>
+      <small>SELECIONE UMA INTERFACE</small>
     </div>
 
-    <div class="pghGrid">
-      <button class="pghTile" data-module="redacao">
-        <span class="pghIcon">✎</span>
-        <span class="pghName">RedaçãoWare</span>
+    <div class="hubGrid">
+      <button class="hubTile" data-open="redacao">
+        <span class="hubIcon">✎</span>
+        <span>RedaçãoWare</span>
       </button>
 
-      <button class="pghTile" data-module="leia">
-        <span class="pghIcon">▤</span>
-        <span class="pghName">LeiaWare</span>
+      <button class="hubTile" data-open="leia">
+        <span class="hubIcon">▤</span>
+        <span>LeiaWare</span>
       </button>
 
-      <button class="pghTile" data-module="quizizz">
-        <span class="pghIcon">◇</span>
-        <span class="pghName">QuizizzWare</span>
+      <button class="hubTile" data-open="quizizz">
+        <span class="hubIcon">◇</span>
+        <span>QuizizzWare</span>
       </button>
     </div>
 
-    <div class="pghFooter">PORTUGA SYSTEMS</div>
+    <div class="hubFooter">PORTUGA SYSTEMS</div>
   `;
 
   document.body.appendChild(hub);
 
-  const templates = {
+  const interfaces = {
 
     // SCRIPT 1 — REDAÇÃOWARE
     redacao: `
-      <span class="pghLabel">CONFIGURAÇÕES</span>
+      <div class="guiSection">
+        <div class="guiSectionTitle">FERRAMENTAS</div>
+        <div class="guiGrid">
+          <button class="guiSquare"><b>✎</b>Editor</button>
+          <button class="guiSquare"><b>⚙</b>Configurações</button>
+        </div>
+      </div>
 
-      <button class="pghButton">API · CONFIGURAÇÃO</button>
+      <div class="guiSection">
+        <div class="guiSectionTitle">TEMA</div>
+        <input class="guiInput" placeholder="Digite o tema da redação">
 
-      <span class="pghLabel">TEMA DA REDAÇÃO</span>
-      <input class="pghInput" placeholder="Digite o tema...">
+        <div class="guiSectionTitle" style="margin-top:13px">NÍVEL</div>
+        <select class="guiSelect">
+          <option>Fácil</option>
+          <option selected>Médio</option>
+          <option>Avançado</option>
+        </select>
+      </div>
 
-      <span class="pghLabel">NÍVEL</span>
-      <select class="pghInput">
-        <option>Fácil</option>
-        <option selected>Médio</option>
-        <option>Difícil</option>
-      </select>
+      <div class="guiSection">
+        <div class="guiSectionTitle">EDITOR DE REDAÇÃO</div>
+        <textarea class="guiArea" placeholder="Escreva ou visualize sua redação..."></textarea>
+        <button class="guiButton primary full">GERAR REDAÇÃO</button>
+        <button class="guiButton full">LIMPAR EDITOR</button>
+      </div>
 
-      <span class="pghLabel">CONTEÚDO</span>
-      <textarea class="pghArea" placeholder="Sua redação aparecerá aqui..."></textarea>
+      <div class="guiSection">
+        <div class="guiSectionTitle">PRÉ-VISUALIZAÇÃO</div>
+        <div class="guiPreview">Sua redação aparecerá nesta área.</div>
+      </div>
 
-      <button class="pghButton primary">GERAR REDAÇÃO</button>
-
-      <div class="pghStatus">Interface visual</div>
+      <div class="guiStatus"><span class="guiDot"></span> Interface visual</div>
     `,
 
     // SCRIPT 2 — LEIAWARE
     leia: `
-      <span class="pghLabel">CONFIGURAÇÕES</span>
+      <div class="guiSection">
+        <div class="guiSectionTitle">PAINEL DE CONTROLE</div>
 
-      <button class="pghButton">API · CONFIGURAÇÃO</button>
+        <div class="guiGrid">
+          <button class="guiSquare"><b>◉</b>Leitura</button>
+          <button class="guiSquare"><b>⚙</b>Configurações</button>
+        </div>
 
-      <div class="pghRow">
-        <input class="pghCheck" type="checkbox">
-        <span>RESPONDER AUTOMATICAMENTE</span>
+        <div class="guiToggle">
+          <span>Resposta automática</span>
+          <input type="checkbox">
+        </div>
+
+        <div class="guiToggle">
+          <span>Avanço de página</span>
+          <input type="checkbox">
+        </div>
       </div>
 
-      <div class="pghRow">
-        <input class="pghCheck" type="checkbox">
-        <span>AVANÇAR PÁGINA</span>
+      <div class="guiSection">
+        <div class="guiSectionTitle">CONFIGURAÇÕES DE TEMPO</div>
+        <input class="guiInput" type="number" value="1800">
+        <button class="guiButton full">SALVAR CONFIGURAÇÕES</button>
       </div>
 
-      <span class="pghLabel">TEMPO POR PÁGINA</span>
-      <input class="pghInput" type="number" value="1800">
+      <div class="guiSection">
+        <div class="guiSectionTitle">CONTROLE</div>
+        <div class="guiGrid">
+          <button class="guiSquare"><b>▶</b>Iniciar</button>
+          <button class="guiSquare"><b>Ⅱ</b>Pausar</button>
+        </div>
+      </div>
 
-      <button class="pghButton primary">INICIAR</button>
+      <div class="guiSection">
+        <div class="guiSectionTitle">ESTATÍSTICAS</div>
+        <div class="guiGrid">
+          <div class="guiResult">Páginas<br><b>0</b></div>
+          <div class="guiResult">Questões<br><b>0</b></div>
+        </div>
+      </div>
 
-      <div class="pghStatus">Aguardando configuração</div>
-      <div class="pghStatus">0 páginas</div>
+      <div class="guiStatus"><span class="guiDot"></span>Aguardando</div>
     `,
 
     // SCRIPT 3 — QUIZIZZWARE
     quizizz: `
-      <div class="pghRow">
-        <input class="pghCheck" type="checkbox" checked>
-        <span>RESPONDER AUTOMATICAMENTE</span>
+      <div class="guiSection">
+        <div class="guiSectionTitle">PAINEL PRINCIPAL</div>
+
+        <div class="guiToggle">
+          <span>Resposta automática</span>
+          <input type="checkbox" checked>
+        </div>
+
+        <div class="guiGrid" style="margin-top:10px">
+          <button class="guiSquare"><b>▧</b>Imagem</button>
+          <button class="guiSquare"><b>✎</b>Orientação</button>
+        </div>
       </div>
 
-      <span class="pghLabel">IMAGEM DA QUESTÃO</span>
-
-      <div class="pghImage">
-        <div style="font-size:25px;margin-bottom:7px">▧</div>
-        ANEXAR FOTO
+      <div class="guiSection">
+        <div class="guiSectionTitle">IMAGEM DA QUESTÃO</div>
+        <label class="guiUpload">
+          <b>＋</b>
+          Selecionar imagem
+          <input type="file" accept="image/*" hidden>
+        </label>
       </div>
 
-      <span class="pghLabel">ORIENTAÇÃO EXTRA</span>
-      <textarea class="pghArea"
-        placeholder="Digite uma orientação..."></textarea>
-
-      <button class="pghButton primary">
-        LER E PERGUNTAR À IA
-      </button>
-
-      <span class="pghLabel">RESPOSTA DETECTADA</span>
-      <div class="pghResult">
-        O resultado aparecerá aqui.
+      <div class="guiSection">
+        <div class="guiSectionTitle">ORIENTAÇÃO EXTRA</div>
+        <textarea class="guiArea" placeholder="Digite uma orientação..."></textarea>
       </div>
 
-      <span class="pghLabel">RESULTADO DA IA</span>
-      <textarea class="pghArea"
-        placeholder="Resultado..."></textarea>
+      <div class="guiSection">
+        <div class="guiSectionTitle">ANÁLISE</div>
+        <button class="guiButton primary full">LER E PERGUNTAR À IA</button>
+        <div class="guiResult" style="margin-top:10px">
+          A questão será exibida aqui.
+        </div>
+      </div>
 
-      <button class="pghButton">COPIAR RESULTADO</button>
+      <div class="guiSection">
+        <div class="guiSectionTitle">RESULTADO</div>
+        <textarea class="guiArea" placeholder="Resultado da análise..."></textarea>
+        <button class="guiButton full">COPIAR RESULTADO</button>
+      </div>
+
+      <div class="guiStatus"><span class="guiDot"></span> Interface visual</div>
     `
   };
 
-  function abrirModulo(nome) {
+  function abrir(nome) {
+    hub.remove();
+
+    const panel = document.createElement("div");
+    panel.id = "PORTUGA_MODULE";
+
     const titulos = {
       redacao: "REDAÇÃOWARE",
       leia: "LEIAWARE",
       quizizz: "QUIZIZZWARE"
     };
 
-    hub.remove();
-    css.remove();
-
-    const moduleCss = document.createElement("style");
-    moduleCss.id = "PORTUGA_MODULE_STYLE";
-    moduleCss.textContent = `
-      #PORTUGA_MODULE::after {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: -100%;
-        width: 60%;
-        height: 100%;
-        pointer-events: none;
-        background: linear-gradient(100deg,transparent,#ffffff0b,transparent);
-        animation: pghShine 6s ease-in-out infinite;
-      }
-
-      @keyframes pghShine {
-        0%,30% { left: -100%; }
-        70%,100% { left: 150%; }
-      }
-    `;
-
-    document.head.appendChild(moduleCss);
-
-    const panel = document.createElement("div");
-    panel.id = "PORTUGA_MODULE";
-
     panel.innerHTML = `
-      <div class="pghBlob one"></div>
-      <div class="pghBlob two"></div>
+      <div class="liquidBlob a"></div>
+      <div class="liquidBlob b"></div>
 
-      <div class="pghModuleHeader" id="pghDrag">
-        <div class="pghModuleTitle">${titulos[nome]}</div>
-        <button class="pghClose" id="pghClose">×</button>
+      <div class="moduleTop" id="moduleDrag">
+        <strong>${titulos[nome]}</strong>
+        <button class="closeModule" id="moduleClose">×</button>
       </div>
 
-      <div class="pghLine"></div>
+      <div class="moduleLine"></div>
 
-      ${templates[nome]}
+      ${interfaces[nome]}
     `;
 
     document.body.appendChild(panel);
 
-    // Botão fechar: remove apenas a interface aberta.
-    panel.querySelector("#pghClose").addEventListener("click", () => {
-      panel.remove();
-      moduleCss.remove();
-    });
+    // Os controles são clicáveis, mas não executam ações.
+    panel.querySelectorAll("button").forEach(button => {
+      if (button.id === "moduleClose") return;
 
-    // Os botões internos são clicáveis, mas não executam ações.
-    panel.querySelectorAll(".pghButton, .pghImage").forEach(btn => {
-      btn.addEventListener("click", () => {
-        btn.animate(
+      button.addEventListener("click", () => {
+        button.animate(
           [
-            { opacity: 1, transform: "scale(1)" },
-            { opacity: .65, transform: "scale(.97)" },
-            { opacity: 1, transform: "scale(1)" }
+            { transform: "scale(1)" },
+            { transform: "scale(.96)" },
+            { transform: "scale(1)" }
           ],
           { duration: 180 }
         );
       });
     });
 
-    // Arrastar janela pelo cabeçalho.
-    const handle = panel.querySelector("#pghDrag");
+    panel.querySelector("#moduleClose").onclick = () => {
+      panel.remove();
+    };
+
+    // Arrastar janela.
+    const dragHandle = panel.querySelector("#moduleDrag");
     let drag = null;
 
-    handle.addEventListener("pointerdown", e => {
-      if (e.target.closest("button")) return;
+    dragHandle.addEventListener("pointerdown", event => {
+      if (event.target.closest("button")) return;
 
       const rect = panel.getBoundingClientRect();
 
       drag = {
-        id: e.pointerId,
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top
+        id: event.pointerId,
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top
       };
 
-      handle.setPointerCapture(e.pointerId);
-      e.preventDefault();
+      dragHandle.setPointerCapture(event.pointerId);
+      event.preventDefault();
     });
 
-    handle.addEventListener("pointermove", e => {
-      if (!drag || drag.id !== e.pointerId) return;
+    dragHandle.addEventListener("pointermove", event => {
+      if (!drag || drag.id !== event.pointerId) return;
 
-      const x = Math.max(
+      panel.style.left = Math.max(
         0,
-        Math.min(innerWidth - panel.offsetWidth, e.clientX - drag.x)
-      );
+        Math.min(innerWidth - panel.offsetWidth, event.clientX - drag.x)
+      ) + "px";
 
-      const y = Math.max(
+      panel.style.top = Math.max(
         0,
-        Math.min(innerHeight - panel.offsetHeight, e.clientY - drag.y)
-      );
+        Math.min(innerHeight - panel.offsetHeight, event.clientY - drag.y)
+      ) + "px";
 
-      panel.style.left = x + "px";
-      panel.style.top = y + "px";
       panel.style.transform = "none";
     });
 
-    const parar = e => {
-      if (drag && drag.id === e.pointerId) drag = null;
+    const stop = event => {
+      if (drag && drag.id === event.pointerId) drag = null;
     };
 
-    handle.addEventListener("pointerup", parar);
-    handle.addEventListener("pointercancel", parar);
+    dragHandle.addEventListener("pointerup", stop);
+    dragHandle.addEventListener("pointercancel", stop);
   }
 
-  // Seleção dos módulos.
-  hub.querySelectorAll("[data-module]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      abrirModulo(btn.dataset.module);
+  hub.querySelectorAll("[data-open]").forEach(button => {
+    button.addEventListener("click", () => {
+      abrir(button.dataset.open);
     });
   });
 
