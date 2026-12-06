@@ -1,561 +1,635 @@
 
 (() => {
-    // Remove uma versão anterior
-    document.getElementById("portuga-hub")?.remove();
-    document.getElementById("portuga-hub-style")?.remove();
+    "use strict";
 
-    const css = `
-    #portuga-hub {
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: min(430px, 94vw);
-        max-height: 85vh;
-        background: #090909;
-        color: #f5f5f5;
-        border: 1px solid #292929;
-        border-radius: 13px;
-        z-index: 999999;
-        font-family: Arial, sans-serif;
-        box-shadow: 0 15px 60px #000b;
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-    }
+    document.getElementById("PORTUGA_HUB_GLASS")?.remove();
 
-    #portuga-hub * {
+    const style = document.createElement("style");
+    style.id = "PORTUGA_HUB_GLASS_STYLE";
+
+    style.textContent = `
+    #PORTUGA_HUB_GLASS, #PORTUGA_HUB_GLASS * {
         box-sizing: border-box;
     }
 
-    #portuga-hub .ph-header {
-        height: 55px;
-        min-height: 55px;
-        background: #111;
-        border-bottom: 1px solid #292929;
+    #PORTUGA_HUB_GLASS {
+        --white: rgba(255,255,255,.92);
+        --muted: rgba(255,255,255,.52);
+        --glass: rgba(255,255,255,.075);
+        --line: rgba(255,255,255,.17);
+
+        position: fixed;
+        z-index: 2147483640;
+        width: min(370px, calc(100vw - 24px));
+        max-height: min(650px, calc(100dvh - 30px));
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%,-50%);
+        overflow: hidden;
+        color: var(--white);
+        font-family: "Trebuchet MS", Arial, sans-serif;
+
+        background:
+            radial-gradient(ellipse at 10% 0%, rgba(255,255,255,.17), transparent 45%),
+            radial-gradient(ellipse at 90% 100%, rgba(140,170,255,.13), transparent 50%),
+            rgba(12,14,20,.70);
+
+        border: 1px solid rgba(255,255,255,.24);
+        border-radius: 23px;
+
+        backdrop-filter: blur(28px) saturate(170%);
+        -webkit-backdrop-filter: blur(28px) saturate(170%);
+
+        box-shadow:
+            0 25px 80px rgba(0,0,0,.65),
+            inset 0 1px 1px rgba(255,255,255,.23),
+            inset 0 -1px 1px rgba(255,255,255,.06);
+    }
+
+    #PORTUGA_HUB_GLASS::before {
+        content: "";
+        position: absolute;
+        inset: -100%;
+        pointer-events: none;
+        z-index: 0;
+
+        background: conic-gradient(
+            from 0deg,
+            transparent,
+            rgba(255,255,255,.10),
+            transparent,
+            rgba(150,180,255,.10),
+            transparent
+        );
+
+        animation: phLiquidRotate 15s linear infinite;
+    }
+
+    #PORTUGA_HUB_GLASS .ph-liquid {
+        position: absolute;
+        width: 190px;
+        height: 190px;
+        border-radius: 50%;
+        filter: blur(42px);
+        opacity: .27;
+        pointer-events: none;
+        z-index: 0;
+        animation: phLiquidMove 9s ease-in-out infinite alternate;
+    }
+
+    #PORTUGA_HUB_GLASS .ph-liquid.one {
+        background: #829dff;
+        top: -100px;
+        left: -80px;
+    }
+
+    #PORTUGA_HUB_GLASS .ph-liquid.two {
+        background: #a4e6ff;
+        bottom: -110px;
+        right: -70px;
+        animation-delay: -4s;
+    }
+
+    @keyframes phLiquidRotate {
+        to { transform: rotate(360deg); }
+    }
+
+    @keyframes phLiquidMove {
+        from { transform: translate(0,0) scale(1); }
+        to { transform: translate(65px,45px) scale(1.3); }
+    }
+
+    #PORTUGA_HUB_GLASS .ph-header,
+    #PORTUGA_HUB_GLASS .ph-content,
+    #PORTUGA_HUB_GLASS .ph-footer {
+        position: relative;
+        z-index: 2;
+    }
+
+    #PORTUGA_HUB_GLASS .ph-header {
+        height: 58px;
+        min-height: 58px;
+        padding: 0 17px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0 15px;
+        border-bottom: 1px solid rgba(255,255,255,.13);
+        background: rgba(255,255,255,.035);
         cursor: grab;
         touch-action: none;
     }
 
-    #portuga-hub .ph-brand {
-        font-size: 15px;
+    #PORTUGA_HUB_GLASS .ph-logo {
+        font-size: 14px;
         font-weight: 900;
-        letter-spacing: 2px;
+        letter-spacing: 3px;
+        text-shadow: 0 0 15px rgba(255,255,255,.35);
     }
 
-    #portuga-hub .ph-brand span {
-        color: #aaa;
+    #PORTUGA_HUB_GLASS .ph-logo span {
+        color: rgba(255,255,255,.45);
     }
 
-    #portuga-hub .ph-close {
-        background: #222;
+    #PORTUGA_HUB_GLASS button {
+        font-family: inherit;
         color: white;
-        border: 1px solid #333;
-        width: 30px;
-        height: 30px;
-        border-radius: 7px;
-        font-size: 17px;
+    }
+
+    #PORTUGA_HUB_GLASS .ph-close {
+        width: 31px;
+        height: 31px;
+        border: 1px solid var(--line);
+        background: rgba(255,255,255,.08);
+        border-radius: 9px;
+        font-size: 18px;
         cursor: pointer;
     }
 
-    #portuga-hub .ph-content {
-        padding: 17px;
+    #PORTUGA_HUB_GLASS .ph-content {
+        padding: 19px;
+        max-height: calc(100dvh - 110px);
         overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255,255,255,.25) transparent;
     }
 
-    #portuga-hub .ph-subtitle {
-        color: #888;
-        font-size: 11px;
-        letter-spacing: 2px;
-        margin-bottom: 7px;
+    #PORTUGA_HUB_GLASS .ph-view {
+        animation: phEnter .35s ease both;
     }
 
-    #portuga-hub .ph-title {
-        font-size: 23px;
+    @keyframes phEnter {
+        from {
+            opacity: 0;
+            transform: translateY(12px) scale(.98);
+            filter: blur(5px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+        }
+    }
+
+    #PORTUGA_HUB_GLASS .ph-kicker {
+        color: var(--muted);
+        font-size: 10px;
+        letter-spacing: 2.5px;
+        margin-bottom: 9px;
+    }
+
+    #PORTUGA_HUB_GLASS .ph-title {
+        font-size: 25px;
         font-weight: 900;
-        margin: 0 0 6px;
+        margin: 0 0 7px;
+        letter-spacing: -.5px;
     }
 
-    #portuga-hub .ph-description {
-        color: #888;
-        font-size: 12px;
-        margin-bottom: 20px;
+    #PORTUGA_HUB_GLASS .ph-desc {
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.6;
+        margin-bottom: 21px;
     }
 
-    #portuga-hub .ph-grid {
+    #PORTUGA_HUB_GLASS .ph-grid {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
+        gap: 11px;
     }
 
-    #portuga-hub .ph-tile {
-        aspect-ratio: 1 / 1;
-        background: #141414;
-        border: 1px solid #303030;
-        border-radius: 10px;
-        color: white;
+    #PORTUGA_HUB_GLASS .ph-tile {
+        aspect-ratio: 1;
+        min-width: 0;
+        border-radius: 15px;
+        border: 1px solid rgba(255,255,255,.2);
+        background:
+            linear-gradient(145deg, rgba(255,255,255,.15), rgba(255,255,255,.025));
+        box-shadow:
+            inset 0 1px rgba(255,255,255,.18),
+            0 8px 22px rgba(0,0,0,.16);
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 10px;
+        gap: 12px;
         cursor: pointer;
-        transition: .2s;
+        transition: .25s;
         padding: 8px;
     }
 
-    #portuga-hub .ph-tile:hover {
-        background: #222;
-        border-color: #777;
-        transform: translateY(-2px);
+    #PORTUGA_HUB_GLASS .ph-tile:active {
+        transform: scale(.94);
+        background: rgba(255,255,255,.20);
     }
 
-    #portuga-hub .ph-icon {
+    #PORTUGA_HUB_GLASS .ph-tile:hover {
+        border-color: rgba(255,255,255,.55);
+        box-shadow: 0 0 25px rgba(255,255,255,.12);
+    }
+
+    #PORTUGA_HUB_GLASS .ph-tile-icon {
         font-size: 27px;
-        font-weight: bold;
+        text-shadow: 0 0 18px rgba(255,255,255,.55);
     }
 
-    #portuga-hub .ph-tile-name {
-        font-size: 11px;
-        font-weight: bold;
-        text-align: center;
-    }
-
-    #portuga-hub .ph-status {
-        margin-top: 18px;
-        padding: 10px;
-        background: #151515;
-        border: 1px solid #292929;
-        border-radius: 7px;
-        color: #aaa;
+    #PORTUGA_HUB_GLASS .ph-tile-name {
         font-size: 10px;
-        text-align: center;
-        letter-spacing: 1px;
-    }
-
-    #portuga-hub .ph-status b {
-        color: #ddd;
-    }
-
-    #portuga-hub .ph-back {
-        background: transparent;
-        color: #aaa;
-        border: 1px solid #333;
-        border-radius: 6px;
-        padding: 8px 12px;
-        font-size: 11px;
-        cursor: pointer;
-        margin-bottom: 17px;
-    }
-
-    #portuga-hub .ph-back:hover {
-        background: #222;
-        color: white;
-    }
-
-    #portuga-hub .ph-section {
-        background: #121212;
-        border: 1px solid #292929;
-        border-radius: 8px;
-        padding: 13px;
-        margin-bottom: 12px;
-    }
-
-    #portuga-hub .ph-section-title {
-        font-size: 12px;
         font-weight: bold;
-        margin-bottom: 11px;
+        text-align: center;
     }
 
-    #portuga-hub label {
-        display: block;
-        font-size: 11px;
-        color: #aaa;
-        margin-bottom: 7px;
-    }
-
-    #portuga-hub input,
-    #portuga-hub textarea,
-    #portuga-hub select {
-        width: 100%;
-        background: #080808;
-        color: #777;
-        border: 1px solid #303030;
-        border-radius: 6px;
-        padding: 10px;
-        font-size: 12px;
+    #PORTUGA_HUB_GLASS .ph-card {
+        padding: 14px;
         margin-bottom: 12px;
+        border: 1px solid rgba(255,255,255,.15);
+        border-radius: 13px;
+        background: rgba(255,255,255,.055);
+        box-shadow: inset 0 1px rgba(255,255,255,.07);
+    }
+
+    #PORTUGA_HUB_GLASS .ph-card-title {
+        font-size: 11px;
+        font-weight: bold;
+        letter-spacing: 1px;
+        margin-bottom: 13px;
+    }
+
+    #PORTUGA_HUB_GLASS .ph-label {
+        display: block;
+        font-size: 10px;
+        color: rgba(255,255,255,.65);
+        margin: 12px 0 7px;
+        letter-spacing: .5px;
+    }
+
+    #PORTUGA_HUB_GLASS input,
+    #PORTUGA_HUB_GLASS textarea,
+    #PORTUGA_HUB_GLASS select {
+        width: 100%;
+        border: 1px solid rgba(255,255,255,.16);
+        border-radius: 9px;
+        background: rgba(0,0,0,.24);
+        color: rgba(255,255,255,.65);
+        padding: 11px;
+        font-family: inherit;
+        font-size: 11px;
+        outline: none;
         resize: none;
     }
 
-    #portuga-hub input:disabled,
-    #portuga-hub textarea:disabled,
-    #portuga-hub select:disabled {
+    #PORTUGA_HUB_GLASS input:disabled,
+    #PORTUGA_HUB_GLASS textarea:disabled,
+    #PORTUGA_HUB_GLASS select:disabled {
         opacity: .8;
     }
 
-    #portuga-hub .ph-action {
+    #PORTUGA_HUB_GLASS .ph-action {
         width: 100%;
-        padding: 11px;
-        border: 1px solid #444;
-        border-radius: 6px;
-        background: #252525;
-        color: #777;
-        font-size: 11px;
-        font-weight: bold;
-        margin-top: 5px;
+        padding: 12px;
+        margin-top: 9px;
+        border: 1px solid rgba(255,255,255,.24);
+        border-radius: 9px;
+        background: linear-gradient(120deg,rgba(255,255,255,.17),rgba(255,255,255,.06));
+        font-size: 10px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        opacity: .55;
         cursor: not-allowed;
     }
 
-    #portuga-hub .ph-option {
+    #PORTUGA_HUB_GLASS .ph-option {
         display: flex;
         align-items: center;
         justify-content: space-between;
         padding: 11px 0;
-        border-bottom: 1px solid #242424;
-        font-size: 12px;
-        color: #bbb;
+        border-bottom: 1px solid rgba(255,255,255,.09);
+        font-size: 11px;
+        color: rgba(255,255,255,.75);
     }
 
-    #portuga-hub .ph-option:last-child {
+    #PORTUGA_HUB_GLASS .ph-option:last-child {
         border-bottom: 0;
     }
 
-    #portuga-hub .ph-switch {
+    #PORTUGA_HUB_GLASS .ph-switch {
         width: 34px;
         height: 18px;
-        background: #333;
         border-radius: 20px;
+        background: rgba(255,255,255,.15);
+        border: 1px solid rgba(255,255,255,.15);
         position: relative;
-        opacity: .6;
+        opacity: .65;
     }
 
-    #portuga-hub .ph-switch::after {
+    #PORTUGA_HUB_GLASS .ph-switch::after {
         content: "";
         position: absolute;
-        width: 12px;
-        height: 12px;
         left: 3px;
         top: 3px;
-        background: #aaa;
+        width: 10px;
+        height: 10px;
+        background: rgba(255,255,255,.8);
         border-radius: 50%;
     }
 
-    #portuga-hub .ph-notice {
-        background: #191919;
-        border: 1px solid #333;
-        padding: 10px;
-        border-radius: 6px;
-        color: #999;
+    #PORTUGA_HUB_GLASS .ph-back {
+        background: rgba(255,255,255,.07);
+        border: 1px solid rgba(255,255,255,.18);
+        border-radius: 8px;
+        padding: 8px 11px;
         font-size: 10px;
-        line-height: 1.5;
-        margin-top: 12px;
+        margin-bottom: 17px;
+        cursor: pointer;
     }
 
-    #portuga-hub .ph-tag {
-        display: inline-block;
-        background: #242424;
-        border: 1px solid #393939;
-        color: #aaa;
-        padding: 5px 8px;
-        border-radius: 4px;
-        font-size: 9px;
-        margin-bottom: 13px;
-        letter-spacing: 1px;
-    }
-
-    #portuga-hub .ph-footer {
+    #PORTUGA_HUB_GLASS .ph-status {
+        margin-top: 14px;
+        border: 1px solid rgba(255,255,255,.13);
+        background: rgba(0,0,0,.18);
+        border-radius: 8px;
         padding: 10px;
-        border-top: 1px solid #292929;
-        color: #666;
+        color: rgba(255,255,255,.55);
+        font-size: 10px;
+        text-align: center;
+    }
+
+    #PORTUGA_HUB_GLASS .ph-footer {
+        border-top: 1px solid rgba(255,255,255,.12);
+        padding: 11px;
         text-align: center;
         font-size: 9px;
-        letter-spacing: 1px;
-        background: #0d0d0d;
+        letter-spacing: 2px;
+        color: rgba(255,255,255,.36);
+        background: rgba(255,255,255,.025);
     }
 
-    #portuga-hub .ph-hidden {
+    #PORTUGA_HUB_GLASS .ph-hidden {
         display: none !important;
     }
 
-    @media(max-width: 380px) {
-        #portuga-hub .ph-grid {
-            gap: 6px;
-        }
-        #portuga-hub .ph-tile-name {
-            font-size: 9px;
+    @media (prefers-reduced-motion: reduce) {
+        #PORTUGA_HUB_GLASS *,
+        #PORTUGA_HUB_GLASS::before {
+            animation: none !important;
+            transition: none !important;
         }
     }
     `;
 
-    const style = document.createElement("style");
-    style.id = "portuga-hub-style";
-    style.textContent = css;
     document.head.appendChild(style);
 
     const root = document.createElement("div");
-    root.id = "portuga-hub";
+    root.id = "PORTUGA_HUB_GLASS";
 
     root.innerHTML = `
-        <div class="ph-header" id="ph-drag">
-            <div class="ph-brand">PORTUGA<span> HUB</span></div>
-            <button class="ph-close" id="ph-close">×</button>
+        <div class="ph-liquid one"></div>
+        <div class="ph-liquid two"></div>
+
+        <div class="ph-header" id="phHeader">
+            <div class="ph-logo">PORTUGA <span>HUB</span></div>
+            <button class="ph-close" id="phClose">×</button>
         </div>
 
-        <div class="ph-content" id="ph-home">
-            <div class="ph-subtitle">CENTRAL DE FERRAMENTAS</div>
-            <h1 class="ph-title">PORTUGA HUB</h1>
-            <div class="ph-description">
-                Escolha um módulo para visualizar sua interface.
-            </div>
+        <div class="ph-content">
 
-            <div class="ph-grid">
-                <button class="ph-tile" data-page="redacao">
-                    <span class="ph-icon">✎</span>
-                    <span class="ph-tile-name">RedaçãoWare</span>
-                </button>
-
-                <button class="ph-tile" data-page="quizizz">
-                    <span class="ph-icon">▦</span>
-                    <span class="ph-tile-name">QuizizzWare</span>
-                </button>
-
-                <button class="ph-tile" data-page="leia">
-                    <span class="ph-icon">◈</span>
-                    <span class="ph-tile-name">LeiaWare</span>
-                </button>
-            </div>
-
-            <div class="ph-status">
-                <b>3 MÓDULOS</b> · INTERFACES VISUAIS
-            </div>
-        </div>
-
-        <!-- REDAÇÃOWARE -->
-        <div class="ph-content ph-hidden" id="ph-redacao">
-            <button class="ph-back">← VOLTAR AO HUB</button>
-            <div class="ph-tag">MÓDULO 01 · REDAÇÃO</div>
-            <h2 class="ph-title">RedaçãoWare</h2>
-            <div class="ph-description">
-                Interface de composição e organização de textos.
-            </div>
-
-            <div class="ph-section">
-                <div class="ph-section-title">CONFIGURAÇÕES</div>
-
-                <label>Nível de escrita</label>
-                <select disabled>
-                    <option>Selecione o nível</option>
-                    <option>Fundamental</option>
-                    <option>Intermediário</option>
-                    <option>Avançado</option>
-                </select>
-
-                <label>Tema da redação</label>
-                <textarea rows="3" disabled
-                    placeholder="Digite o tema aqui..."></textarea>
-
-                <label>Quantidade de parágrafos</label>
-                <select disabled>
-                    <option>5 parágrafos</option>
-                    <option>4 parágrafos</option>
-                    <option>6 parágrafos</option>
-                </select>
-            </div>
-
-            <div class="ph-section">
-                <div class="ph-section-title">PRÉVIA DO TEXTO</div>
-                <textarea rows="7" disabled
-                    placeholder="A prévia da redação apareceria aqui..."></textarea>
-
-                <button class="ph-action" disabled>
-                    GERAR REDAÇÃO
-                </button>
-
-                <button class="ph-action" disabled>
-                    COPIAR TEXTO
-                </button>
-            </div>
-
-            <div class="ph-notice">
-                Demonstração visual. Os campos e botões não executam ações.
-            </div>
-        </div>
-
-        <!-- QUIZIZZWARE -->
-        <div class="ph-content ph-hidden" id="ph-quizizz">
-            <button class="ph-back">← VOLTAR AO HUB</button>
-            <div class="ph-tag">MÓDULO 02 · QUESTIONÁRIOS</div>
-            <h2 class="ph-title">QuizizzWare</h2>
-            <div class="ph-description">
-                Painel visual de configurações do módulo.
-            </div>
-
-            <div class="ph-section">
-                <div class="ph-section-title">PAINEL DE CONTROLE</div>
-
-                <div class="ph-option">
-                    <span>Reconhecimento de questões</span>
-                    <span class="ph-switch"></span>
+            <!-- MENU PRINCIPAL -->
+            <section class="ph-view" data-view="home">
+                <div class="ph-kicker">CENTRAL DE MÓDULOS</div>
+                <h1 class="ph-title">PORTUGA HUB</h1>
+                <div class="ph-desc">
+                    Selecione uma ferramenta para abrir sua interface.
                 </div>
 
-                <div class="ph-option">
-                    <span>Exibir alternativas</span>
-                    <span class="ph-switch"></span>
+                <div class="ph-grid">
+                    <button class="ph-tile" data-open="redacao">
+                        <span class="ph-tile-icon">✎</span>
+                        <span class="ph-tile-name">RedaçãoWare</span>
+                    </button>
+
+                    <button class="ph-tile" data-open="quizizz">
+                        <span class="ph-tile-icon">▦</span>
+                        <span class="ph-tile-name">QuizizzWare</span>
+                    </button>
+
+                    <button class="ph-tile" data-open="leia">
+                        <span class="ph-tile-icon">◈</span>
+                        <span class="ph-tile-name">LeiaWare</span>
+                    </button>
                 </div>
 
-                <div class="ph-option">
-                    <span>Avanço automático</span>
-                    <span class="ph-switch"></span>
+                <div class="ph-status">
+                    PORTUGA HUB · GLASS INTERFACE
+                </div>
+            </section>
+
+            <!-- REDAÇÃOWARE -->
+            <section class="ph-view ph-hidden" data-view="redacao">
+                <button class="ph-back">← VOLTAR</button>
+
+                <div class="ph-kicker">MÓDULO DE REDAÇÃO</div>
+                <h2 class="ph-title">RedaçãoWare</h2>
+                <div class="ph-desc">
+                    Painel de composição e configuração de redações.
                 </div>
 
-                <div class="ph-option">
-                    <span>Modo de demonstração</span>
-                    <span class="ph-switch"></span>
-                </div>
-            </div>
+                <div class="ph-card">
+                    <div class="ph-card-title">CONFIGURAÇÃO</div>
 
-            <div class="ph-section">
-                <div class="ph-section-title">INFORMAÇÕES</div>
+                    <button class="ph-action" disabled>
+                        NÍVEL: MÉDIO
+                    </button>
 
-                <label>Status do módulo</label>
-                <input disabled value="Aguardando configuração">
+                    <span class="ph-label">TEMA DA REDAÇÃO</span>
+                    <textarea rows="3" disabled
+                        placeholder="Tema identificado na página..."></textarea>
 
-                <label>Questões identificadas</label>
-                <input disabled value="Nenhuma questão">
+                    <span class="ph-label">ESTRUTURA</span>
+                    <select disabled>
+                        <option>Introdução · Desenvolvimento · Conclusão</option>
+                    </select>
 
-                <button class="ph-action" disabled>
-                    INICIAR
-                </button>
-            </div>
-
-            <div class="ph-notice">
-                Demonstração visual. Nenhuma questão é respondida ou enviada.
-            </div>
-        </div>
-
-        <!-- LEIAWARE -->
-        <div class="ph-content ph-hidden" id="ph-leia">
-            <button class="ph-back">← VOLTAR AO HUB</button>
-            <div class="ph-tag">MÓDULO 03 · LEITURA IA</div>
-            <h2 class="ph-title">LeiaWare</h2>
-            <div class="ph-description">
-                Interface visual de leitura e análise de conteúdo.
-            </div>
-
-            <div class="ph-section">
-                <div class="ph-section-title">ENTRADA DE CONTEÚDO</div>
-
-                <label>Imagem ou conteúdo</label>
-                <input type="text" disabled
-                    placeholder="Nenhum arquivo selecionado">
-
-                <button class="ph-action" disabled>
-                    SELECIONAR IMAGEM
-                </button>
-
-                <label style="margin-top:14px;">Orientações adicionais</label>
-                <textarea rows="3" disabled
-                    placeholder="Escreva uma orientação..."></textarea>
-            </div>
-
-            <div class="ph-section">
-                <div class="ph-section-title">ANÁLISE</div>
-
-                <label>Resultado da leitura</label>
-                <textarea rows="5" disabled
-                    placeholder="O resultado apareceria aqui..."></textarea>
-
-                <button class="ph-action" disabled>
-                    LER E ANALISAR
-                </button>
-
-                <button class="ph-action" disabled>
-                    COPIAR RESULTADO
-                </button>
-            </div>
-
-            <div class="ph-section">
-                <div class="ph-section-title">OPÇÕES</div>
-
-                <div class="ph-option">
-                    <span>Exibir resultado detalhado</span>
-                    <span class="ph-switch"></span>
+                    <button class="ph-action" disabled>
+                        GERAR REDAÇÃO
+                    </button>
                 </div>
 
-                <div class="ph-option">
-                    <span>Resposta automática</span>
-                    <span class="ph-switch"></span>
+                <div class="ph-card">
+                    <div class="ph-card-title">RESULTADO</div>
+                    <textarea rows="7" disabled
+                        placeholder="A redação aparecerá aqui..."></textarea>
+                    <button class="ph-action" disabled>
+                        COPIAR REDAÇÃO
+                    </button>
                 </div>
-            </div>
+            </section>
 
-            <div class="ph-notice">
-                Demonstração visual. Nenhuma leitura, análise ou resposta é executada.
-            </div>
+            <!-- QUIZIZZWARE -->
+            <section class="ph-view ph-hidden" data-view="quizizz">
+                <button class="ph-back">← VOLTAR</button>
+
+                <div class="ph-kicker">MÓDULO DE QUESTIONÁRIOS</div>
+                <h2 class="ph-title">QuizizzWare</h2>
+                <div class="ph-desc">
+                    Painel de opções e acompanhamento do módulo.
+                </div>
+
+                <div class="ph-card">
+                    <div class="ph-card-title">CONFIGURAÇÕES</div>
+
+                    <div class="ph-option">
+                        <span>Auto Answer</span>
+                        <span class="ph-switch"></span>
+                    </div>
+
+                    <div class="ph-option">
+                        <span>Auto Next Page</span>
+                        <span class="ph-switch"></span>
+                    </div>
+
+                    <div class="ph-option">
+                        <span>Reconhecimento de questões</span>
+                        <span class="ph-switch"></span>
+                    </div>
+                </div>
+
+                <div class="ph-card">
+                    <div class="ph-card-title">TEMPO POR PÁGINA</div>
+                    <input type="number" value="1800" disabled>
+
+                    <button class="ph-action" disabled>
+                        INICIAR
+                    </button>
+
+                    <div class="ph-status">
+                        Configure e clique em INICIAR
+                    </div>
+                </div>
+
+                <div class="ph-card">
+                    <div class="ph-card-title">BUFFER</div>
+                    <div class="ph-status">0 páginas</div>
+                </div>
+            </section>
+
+            <!-- LEIAWARE -->
+            <section class="ph-view ph-hidden" data-view="leia">
+                <button class="ph-back">← VOLTAR</button>
+
+                <div class="ph-kicker">MÓDULO DE LEITURA</div>
+                <h2 class="ph-title">LeiaWare</h2>
+                <div class="ph-desc">
+                    Painel de leitura e análise de conteúdo.
+                </div>
+
+                <div class="ph-card">
+                    <div class="ph-card-title">CONFIGURAÇÕES</div>
+
+                    <div class="ph-option">
+                        <span>Auto Answer</span>
+                        <span class="ph-switch"></span>
+                    </div>
+
+                    <div class="ph-option">
+                        <span>Auto Next Page</span>
+                        <span class="ph-switch"></span>
+                    </div>
+
+                    <div class="ph-option">
+                        <span>Timer Bypass</span>
+                        <span class="ph-switch"></span>
+                    </div>
+
+                    <span class="ph-label">TEMPO POR PÁGINA (S)</span>
+                    <input type="number" value="1800" disabled>
+                </div>
+
+                <div class="ph-card">
+                    <div class="ph-card-title">LEITURA E ANÁLISE</div>
+
+                    <span class="ph-label">FOTO DA QUESTÃO (OPCIONAL)</span>
+                    <button class="ph-action" disabled>
+                        ANEXAR FOTO
+                    </button>
+
+                    <span class="ph-label">ORIENTAÇÃO EXTRA (OPCIONAL)</span>
+                    <textarea rows="3" disabled
+                        placeholder="Ex.: explique os conceitos envolvidos..."></textarea>
+
+                    <button class="ph-action" disabled>
+                        LER E PERGUNTAR À IA
+                    </button>
+                </div>
+
+                <div class="ph-card">
+                    <div class="ph-card-title">APLICAR RESPOSTA</div>
+                    <div class="ph-status">
+                        Nenhum campo detectado
+                    </div>
+
+                    <span class="ph-label">RESULTADO DA IA</span>
+                    <textarea rows="5" disabled
+                        placeholder="A leitura e a análise aparecerão aqui..."></textarea>
+
+                    <button class="ph-action" disabled>
+                        COPIAR RESULTADO
+                    </button>
+                </div>
+            </section>
+
         </div>
 
         <div class="ph-footer">
-            PORTUGA HUB · VISUAL EDITION
+            PORTUGA HUB · LIQUID GLASS
         </div>
     `;
 
     document.body.appendChild(root);
 
-    // Navegação entre as interfaces
-    const home = root.querySelector("#ph-home");
-    const pages = [
-        root.querySelector("#ph-redacao"),
-        root.querySelector("#ph-quizizz"),
-        root.querySelector("#ph-leia")
-    ];
+    // Troca de telas dentro do mesmo GUI
+    function openView(name) {
+        root.querySelectorAll("[data-view]").forEach(view => {
+            view.classList.add("ph-hidden");
+        });
 
-    function showPage(page) {
-        home.classList.add("ph-hidden");
-        pages.forEach(item => item.classList.add("ph-hidden"));
+        const target = root.querySelector(
+            '[data-view="' + name + '"]'
+        );
 
-        if (page === "home") {
-            home.classList.remove("ph-hidden");
-            return;
+        if (target) {
+            target.classList.remove("ph-hidden");
+
+            // Reinicia a animação de entrada
+            target.style.animation = "none";
+            void target.offsetWidth;
+            target.style.animation = "";
         }
-
-        const selected = root.querySelector("#ph-" + page);
-        if (selected) selected.classList.remove("ph-hidden");
     }
 
-    root.querySelectorAll("[data-page]").forEach(button => {
+    root.querySelectorAll("[data-open]").forEach(button => {
         button.addEventListener("click", () => {
-            showPage(button.dataset.page);
+            openView(button.dataset.open);
         });
     });
 
     root.querySelectorAll(".ph-back").forEach(button => {
         button.addEventListener("click", () => {
-            showPage("home");
+            openView("home");
         });
     });
 
-    // Fechar o HUB
-    root.querySelector("#ph-close").addEventListener("click", () => {
+    // Fechar
+    root.querySelector("#phClose").addEventListener("click", () => {
         root.remove();
         style.remove();
     });
 
-    // Arrastar a janela com mouse ou toque
-    const header = root.querySelector("#ph-drag");
-    let dragging = false;
-    let startX = 0;
-    let startY = 0;
-    let initialLeft = 0;
-    let initialTop = 0;
+    // Arrastar pelo cabeçalho
+    const header = root.querySelector("#phHeader");
+
+    let drag = null;
 
     header.addEventListener("pointerdown", event => {
         if (event.target.closest("button")) return;
-
-        dragging = true;
 
         const rect = root.getBoundingClientRect();
 
@@ -563,37 +637,43 @@
         root.style.left = rect.left + "px";
         root.style.top = rect.top + "px";
 
-        startX = event.clientX;
-        startY = event.clientY;
-        initialLeft = rect.left;
-        initialTop = rect.top;
+        drag = {
+            id: event.pointerId,
+            x: event.clientX,
+            y: event.clientY,
+            left: rect.left,
+            top: rect.top
+        };
 
-        header.setPointerCapture(event.pointerId);
+        try {
+            header.setPointerCapture(event.pointerId);
+        } catch {}
     });
 
     header.addEventListener("pointermove", event => {
-        if (!dragging) return;
+        if (!drag || event.pointerId !== drag.id) return;
 
-        const dx = event.clientX - startX;
-        const dy = event.clientY - startY;
-
-        const maxLeft = window.innerWidth - root.offsetWidth;
-        const maxTop = window.innerHeight - 60;
+        const left = drag.left + event.clientX - drag.x;
+        const top = drag.top + event.clientY - drag.y;
 
         root.style.left = Math.max(
-            0, Math.min(maxLeft, initialLeft + dx)
+            0,
+            Math.min(innerWidth - root.offsetWidth, left)
         ) + "px";
 
         root.style.top = Math.max(
-            0, Math.min(maxTop, initialTop + dy)
+            0,
+            Math.min(innerHeight - 60, top)
         ) + "px";
     });
 
-    function stopDragging() {
-        dragging = false;
+    function stopDrag(event) {
+        if (drag && event.pointerId === drag.id) {
+            drag = null;
+        }
     }
 
-    header.addEventListener("pointerup", stopDragging);
-    header.addEventListener("pointercancel", stopDragging);
+    header.addEventListener("pointerup", stopDrag);
+    header.addEventListener("pointercancel", stopDrag);
 
 })();
