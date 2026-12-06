@@ -1,8 +1,7 @@
 (() => {
   "use strict";
 
-  // ===================== LIMPEZA =====================
-  ["PORTUGA_HUB","PORTUGA_HUB_STYLE","PORTUGA_MODULE","PORTUGA_MODULE_STYLE"].forEach(id => {
+  ["PORTUGA_HUB","PORTUGA_HUB_STYLE","PORTUGA_MODULE","PORTUGA_MODULE_STYLE","PORTUGA_TOGGLE"].forEach(id => {
     document.getElementById(id)?.remove();
   });
 
@@ -11,7 +10,6 @@
   const ICONE = "https://media.tenor.com/m11vauEEbcUAAAAM/meow-neko-arc.gif";
   const API_URL = "https://openrouter.ai/api/v1/chat/completions";
 
-  // ===================== STORAGE =====================
   const store = {
     get: (k, d="") => { try { return localStorage.getItem("pgh."+k) ?? d; } catch { return d; } },
     set: (k, v)    => { try { localStorage.setItem("pgh."+k, v); } catch {} },
@@ -19,215 +17,423 @@
   };
   let apiKey = store.get("apikey", "");
 
-  // ===================== CSS (mantido do seu) =====================
+  // ===================== CSS =====================
   const style = document.createElement("style");
   style.id = "PORTUGA_HUB_STYLE";
   style.textContent = `
     #PORTUGA_HUB, #PORTUGA_MODULE {
-      box-sizing: border-box;
-      font-family: Arial, sans-serif;
-      color: #fff;
+      box-sizing: border-box; font-family: Arial, sans-serif; color: #fff;
     }
     #PORTUGA_HUB *, #PORTUGA_MODULE * { box-sizing: border-box; }
 
-    #PORTUGA_HUB {
+    /* ===== CONTAINER BASE (HUB + MÓDULOS) ===== */
+    #PORTUGA_HUB, #PORTUGA_MODULE {
       position: fixed;
       z-index: 2147483646;
       top: 50%; left: 50%;
       transform: translate(-50%, -50%);
-      width: min(390px, calc(100vw - 24px));
-      padding: 22px;
-      overflow: hidden;
       border: 1px solid #ffffff35;
-      border-radius: 23px;
       background: rgba(18, 18, 23, .70);
       backdrop-filter: blur(25px) saturate(160%);
       -webkit-backdrop-filter: blur(25px) saturate(160%);
       box-shadow: 0 20px 70px #000a, inset 0 1px 1px #ffffff30;
       isolation: isolate;
+      overflow: hidden;
+      transition: opacity .25s, transform .25s, visibility .25s;
     }
+
+    #PORTUGA_HUB {
+      width: min(390px, calc(100vw - 24px));
+      padding: 22px;
+      border-radius: 23px;
+    }
+
+    #PORTUGA_MODULE {
+      width: min(355px, calc(100vw - 22px));
+      max-height: calc(100dvh - 30px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 17px;
+      border-radius: 21px;
+      scrollbar-width: thin;
+      scrollbar-color: #555 transparent;
+    }
+    #PORTUGA_MODULE::-webkit-scrollbar { width: 6px; }
+    #PORTUGA_MODULE::-webkit-scrollbar-thumb { background: #555; border-radius: 3px; }
+
+    /* ===== CONIC GRADIENT GIRANDO (igual nos dois) ===== */
     #PORTUGA_HUB::before, #PORTUGA_MODULE::before {
-      content: ""; position: absolute; inset: -100%; z-index: -1; pointer-events: none;
-      background: conic-gradient(from 0deg, transparent, #ffffff12, transparent, #ffffff20, transparent);
+      content: "";
+      position: absolute;
+      inset: -100%;
+      z-index: -1;
+      pointer-events: none;
+      background: conic-gradient(
+        from 0deg,
+        transparent, #ffffff12, transparent, #ffffff20, transparent
+      );
       animation: pghLiquid 12s linear infinite;
     }
     @keyframes pghLiquid { to { transform: rotate(360deg); } }
 
+    /* ===== BRILHO PASSANDO (só nos módulos, igual você tinha) ===== */
+    #PORTUGA_MODULE::after {
+      content: "";
+      position: absolute;
+      top: 0; left: -100%;
+      width: 60%; height: 100%;
+      pointer-events: none;
+      background: linear-gradient(100deg, transparent, #ffffff0b, transparent);
+      animation: pghShine 6s ease-in-out infinite;
+      z-index: 0;
+    }
+    @keyframes pghShine {
+      0%, 30% { left: -100%; }
+      70%, 100% { left: 150%; }
+    }
+
+    /* ===== BLOBS COLORIDOS (nos dois) ===== */
     .pghBlob {
-      position: absolute; z-index: -1; width: 170px; height: 170px;
-      border-radius: 50%; filter: blur(45px); opacity: .23; pointer-events: none;
+      position: absolute;
+      z-index: -1;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      filter: blur(45px);
+      opacity: .23;
+      pointer-events: none;
       animation: pghFloat 7s ease-in-out infinite alternate;
     }
-    .pghBlob.one { background: #a5a5ff; top: -90px; left: -70px; }
-    .pghBlob.two { background: #6b9cff; right: -80px; bottom: -100px; animation-delay: -3s; }
+    .pghBlob.one {
+      background: #a5a5ff;
+      top: -90px;
+      left: -70px;
+    }
+    .pghBlob.two {
+      background: #6b9cff;
+      right: -80px;
+      bottom: -100px;
+      animation-delay: -3s;
+    }
     @keyframes pghFloat {
       from { transform: translate(0, 0) scale(.9); }
       to   { transform: translate(35px, 25px) scale(1.25); }
     }
 
+    /* Blobs específicos dos módulos (cores diferentes por módulo) */
+    #PORTUGA_MODULE[data-mod="redacao"] .pghBlob.one { background: #a5ffb0; }
+    #PORTUGA_MODULE[data-mod="redacao"] .pghBlob.two { background: #6bff9c; }
+    #PORTUGA_MODULE[data-mod="leia"]    .pghBlob.one { background: #ffe5a5; }
+    #PORTUGA_MODULE[data-mod="leia"]    .pghBlob.two { background: #ffcb6b; }
+    #PORTUGA_MODULE[data-mod="quizizz"] .pghBlob.one { background: #a5d0ff; }
+    #PORTUGA_MODULE[data-mod="quizizz"] .pghBlob.two { background: #6bb4ff; }
+
+    /* ===== MINIMIZADO ===== */
+    #PORTUGA_HUB.pghMini, #PORTUGA_MODULE.pghMini {
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transform: translate(-50%, -50%) scale(.82);
+    }
+
+    /* ===== HEADER / BRAND ===== */
     .pghHeader { text-align: center; margin-bottom: 23px; }
     .pghBrand { font-size: 23px; font-weight: 900; letter-spacing: 3px; }
     .pghSubtitle { color: #aaaab7; font-size: 11px; margin-top: 7px; letter-spacing: 1.5px; }
 
-    .pghGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-    .pghTile {
-      aspect-ratio: 1 / 1; min-width: 0;
-      border: 1px solid #ffffff30; border-radius: 15px;
-      background: linear-gradient(145deg, #ffffff20, #ffffff06);
-      color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center;
-      gap: 12px; cursor: pointer; transition: .2s ease;
-      -webkit-tap-highlight-color: transparent;
-      box-shadow: inset 0 1px 1px #ffffff20;
-    }
-    .pghTile:active { transform: scale(.94); background: #ffffff30; }
-    .pghIcon {
-      width: 39px; height: 39px; display: grid; place-items: center;
-      border: 1px solid #ffffff35; border-radius: 12px;
-      background: #ffffff12; font-size: 20px;
-    }
-    .pghName { font-size: 10px; font-weight: 800; text-align: center; letter-spacing: .2px; }
-    .pghFooter { text-align: center; color: #777783; font-size: 10px; margin-top: 19px; letter-spacing: 1px; }
-
-    #PORTUGA_MODULE {
-      position: fixed; z-index: 2147483646;
-      top: 50%; left: 50%; transform: translate(-50%, -50%);
-      width: min(355px, calc(100vw - 22px));
-      max-height: calc(100dvh - 30px);
-      overflow-y: auto; overflow-x: hidden; padding: 17px;
-      border: 1px solid #ffffff35; border-radius: 21px;
-      background: rgba(15, 15, 20, .78);
-      backdrop-filter: blur(25px) saturate(160%);
-      -webkit-backdrop-filter: blur(25px) saturate(160%);
-      box-shadow: 0 20px 70px #000b, inset 0 1px 1px #ffffff30;
-      isolation: isolate;
-      scrollbar-width: thin; scrollbar-color: #555 transparent;
-    }
     .pghModuleHeader {
       display: flex; align-items: center; justify-content: space-between;
       gap: 10px; margin-bottom: 13px;
       cursor: grab; touch-action: none;
+      position: relative; z-index: 1;
     }
+    .pghModuleHeader:active { cursor: grabbing; }
     .pghModuleTitle { font-size: 17px; font-weight: 900; letter-spacing: 1.2px; }
     .pghClose {
-      width: 29px; height: 29px; border: 1px solid #ffffff25; border-radius: 9px;
-      background: #ffffff10; color: white; font-size: 17px; cursor: pointer;
+      width: 29px; height: 29px;
+      border: 1px solid #ffffff25; border-radius: 9px;
+      background: #ffffff10; color: white;
+      font-size: 17px; cursor: pointer;
+      transition: background .15s;
     }
-    .pghClose:hover { background: #ffffff20; }
-    .pghLine { height: 1px; margin-bottom: 14px; background: linear-gradient(90deg, transparent, #ffffff55, transparent); }
-    .pghLabel { display: block; color: #aaaab5; font-size: 9px; font-weight: bold; letter-spacing: 1.2px; margin: 13px 0 7px; }
+    .pghClose:hover { background: #ffffff22; }
+    .pghLine {
+      height: 1px; margin-bottom: 14px;
+      background: linear-gradient(90deg, transparent, #ffffff55, transparent);
+      position: relative; z-index: 1;
+    }
+
+    /* ===== GRID DO HUB ===== */
+    .pghGrid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .pghTile {
+      aspect-ratio: 1 / 1; min-width: 0;
+      border: 1px solid #ffffff30; border-radius: 15px;
+      background: linear-gradient(145deg, #ffffff20, #ffffff06);
+      color: #fff;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      gap: 12px;
+      cursor: pointer; transition: .2s ease;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: inset 0 1px 1px #ffffff20;
+    }
+    .pghTile:active {
+      transform: scale(.94);
+      background: #ffffff30;
+    }
+    .pghIcon {
+      width: 39px; height: 39px;
+      display: grid; place-items: center;
+      border: 1px solid #ffffff35; border-radius: 12px;
+      background: #ffffff12; font-size: 20px;
+    }
+    .pghName {
+      font-size: 10px; font-weight: 800;
+      text-align: center; letter-spacing: .2px;
+    }
+    .pghFooter {
+      text-align: center; color: #777783;
+      font-size: 10px; margin-top: 19px; letter-spacing: 1px;
+    }
+
+    /* ===== CONTEÚDO DOS MÓDULOS ===== */
+    .pghLabel {
+      display: block; color: #aaaab5;
+      font-size: 9px; font-weight: bold;
+      letter-spacing: 1.2px; margin: 13px 0 7px;
+      position: relative; z-index: 1;
+    }
 
     .pghButton {
       width: 100%; min-height: 39px; margin-top: 8px; padding: 10px;
       border: 1px solid #ffffff24; border-radius: 10px;
       background: linear-gradient(135deg, #ffffff1c, #ffffff08);
-      color: #eee; font-size: 11px; font-weight: bold; letter-spacing: .5px;
+      color: #eee;
+      font-size: 11px; font-weight: bold; letter-spacing: .5px;
       cursor: pointer; transition: .15s;
+      position: relative; z-index: 1;
     }
     .pghButton:hover { background: #ffffff24; }
     .pghButton:active { transform: scale(.98); }
-    .pghButton.primary { background: linear-gradient(110deg, #fff, #c7c7d0); color: #111; }
-    .pghButton.danger  { background: linear-gradient(110deg, #ff8a8a, #c7c7d0); color: #111; }
-    .pghButton:disabled, .pghInput:disabled, .pghArea:disabled, .pghCheck:disabled { opacity: .55; cursor: wait; }
+    .pghButton.primary {
+      background: linear-gradient(110deg, #fff, #c7c7d0);
+      color: #111;
+    }
+    .pghButton:disabled {
+      opacity: .55; cursor: wait;
+    }
 
     .pghInput, .pghArea {
       display: block; width: 100%; padding: 10px;
       border: 1px solid #ffffff20; border-radius: 9px;
-      background: #0005; color: #eee; font: 11px Arial, sans-serif; resize: vertical;
+      background: #0005; color: #eee;
+      font: 11px Arial, sans-serif;
+      resize: vertical;
       outline: none;
+      position: relative; z-index: 1;
     }
     .pghInput:focus, .pghArea:focus { border-color: #ffffff60; }
     .pghArea { min-height: 65px; }
 
     .pghRow {
-      display: flex; align-items: center; gap: 9px; padding: 10px; margin-top: 7px;
+      display: flex; align-items: center; gap: 9px;
+      padding: 10px; margin-top: 7px;
       border: 1px solid #ffffff1c; border-radius: 9px;
-      background: #ffffff09; color: #ddd; font-size: 11px; font-weight: bold;
+      background: #ffffff09; color: #ddd;
+      font-size: 11px; font-weight: bold;
       cursor: pointer; user-select: none;
+      position: relative; z-index: 1;
     }
-    .pghRow.on { border-color: #39ff7850; background: #39ff7810; color: #c8ffdc; }
+    .pghRow.on {
+      border-color: #39ff7850;
+      background: #39ff7810;
+      color: #c8ffdc;
+    }
     .pghCheck { accent-color: white; cursor: pointer; }
 
     .pghStatus {
       margin-top: 11px; padding: 9px;
       border: 1px solid #ffffff15; border-radius: 9px;
-      background: #ffffff08; color: #a5a5af; text-align: center; font-size: 10px;
+      background: #ffffff08; color: #a5a5af;
+      text-align: center; font-size: 10px;
+      position: relative; z-index: 1;
     }
     .pghResult {
       min-height: 75px; padding: 10px;
       border: 1px solid #ffffff18; border-radius: 9px;
-      background: #0004; color: #aaa; font-size: 11px; line-height: 1.5;
+      background: #0004; color: #aaa;
+      font-size: 11px; line-height: 1.5;
       white-space: pre-wrap; overflow-wrap: anywhere;
+      position: relative; z-index: 1;
     }
     .pghImage {
-      padding: 15px; border: 1px dashed #ffffff35; border-radius: 10px;
-      background: #ffffff08; text-align: center; color: #aaa; font-size: 11px;
+      padding: 15px;
+      border: 1px dashed #ffffff35; border-radius: 10px;
+      background: #ffffff08; text-align: center;
+      color: #aaa; font-size: 11px;
       cursor: pointer;
+      position: relative; z-index: 1;
+      transition: background .15s;
     }
     .pghImage:hover { background: #ffffff12; }
-    .pghImgPreview { display: flex; gap: 10px; align-items: center; padding: 8px; border: 1px solid #ffffff18; border-radius: 10px; background: #ffffff08; margin-top: 8px; }
-    .pghImgPreview img { width: 50px; height: 50px; object-fit: cover; border-radius: 8px; border: 1px solid #ffffff20; }
-    .pghImgInfo { flex: 1; min-width: 0; }
-    .pghImgName { color: #ccc; font-size: 10px; word-break: break-all; margin-bottom: 5px; }
-    .pghImgRemove { padding: 5px 8px; border: 1px solid #ff454540; border-radius: 7px; background: #ff454510; color: #ffb0b0; font-size: 9px; font-weight: bold; cursor: pointer; }
-
-    .pghFieldItem {
-      background: linear-gradient(135deg, #ffffff0a, #ffffff04);
+    .pghImgPreview {
+      display: flex; gap: 10px; align-items: center;
+      padding: 8px; margin-top: 8px;
       border: 1px solid #ffffff18; border-radius: 10px;
-      padding: 10px; font-size: 11px; color: #ccc; margin-top: 7px;
+      background: #ffffff08;
+      position: relative; z-index: 1;
     }
-    .pghFieldTitle { color: #aaaab5; font-size: 9px; letter-spacing: 1.2px; font-weight: bold; margin-bottom: 5px; }
-    .pghFieldSug { color: #eee; font-weight: bold; margin-bottom: 4px; word-break: break-word; }
-    .pghApplyBtn { width: 100%; margin-top: 6px; padding: 8px; border: 1px solid #ffffff20; border-radius: 8px; background: #ffffff10; color: #eee; font-size: 10px; font-weight: bold; cursor: pointer; }
+    .pghImgPreview img {
+      width: 50px; height: 50px;
+      object-fit: cover; border-radius: 8px;
+      border: 1px solid #ffffff20;
+    }
+    .pghImgInfo { flex: 1; min-width: 0; }
+    .pghImgName {
+      color: #ccc; font-size: 10px;
+      word-break: break-all; margin-bottom: 5px;
+    }
+    .pghImgRemove {
+      padding: 5px 8px;
+      border: 1px solid #ff454540; border-radius: 7px;
+      background: #ff454510; color: #ffb0b0;
+      font-size: 9px; font-weight: bold; cursor: pointer;
+    }
 
+    /* ===== TOGGLE FLUTUANTE ===== */
+    #PORTUGA_TOGGLE {
+      position: fixed;
+      right: 20px;
+      bottom: max(25px, env(safe-area-inset-bottom));
+      width: 62px; height: 62px;
+      padding: 4px;
+      border: 1px solid #000; border-radius: 50%;
+      background: #050505;
+      z-index: 2147483647;
+      cursor: grab;
+      display: flex; align-items: center; justify-content: center;
+      isolation: isolate;
+      touch-action: none;
+      box-shadow: 0 5px 20px #000b;
+      user-select: none; -webkit-user-select: none;
+      transition: transform .18s cubic-bezier(.2,.8,.2,1), filter .18s ease;
+    }
+    #PORTUGA_TOGGLE:before {
+      content: "";
+      position: absolute; inset: -4px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        #101010 0deg, #44444a 45deg, #bdbdc8 90deg, #fff 135deg,
+        #65656d 180deg, #171717 225deg, #aaaab4 270deg, #353535 315deg, #101010 360deg
+      );
+      animation: pghRingSpin 2.2s linear infinite;
+      z-index: -1; pointer-events: none;
+    }
+    #PORTUGA_TOGGLE:after {
+      content: "";
+      position: absolute; inset: 0;
+      border: 1px solid #000; border-radius: 50%;
+      pointer-events: none; z-index: 3;
+    }
+    #PORTUGA_TOGGLE img {
+      position: relative; z-index: 1;
+      width: 100%; height: 100%;
+      display: block; object-fit: cover;
+      border-radius: 50%; pointer-events: none;
+    }
+    @keyframes pghRingSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    #PORTUGA_TOGGLE.pghPressed {
+      transform: scale(.88);
+      filter: brightness(1.5);
+      box-shadow: 0 0 12px #fff, 0 0 28px #ffffff70, 0 8px 25px #000b;
+    }
+    #PORTUGA_TOGGLE.pghReleased { transform: scale(1.06); }
+    #PORTUGA_TOGGLE.pghAura { animation: pghAura 3s ease-in-out infinite; }
+    @keyframes pghAura {
+      0%,100% { box-shadow: 0 0 7px #ffffff18, 0 8px 25px #000b; }
+      50%     { box-shadow: 0 0 18px #ffffff50, 0 0 30px #ffffff16, 0 8px 25px #000b; }
+    }
+
+    /* ===== MOBILE / ACESSIBILIDADE ===== */
     @media (max-width: 350px) {
       #PORTUGA_HUB { padding: 15px; }
       .pghGrid { gap: 7px; }
       .pghName { font-size: 9px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; }
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
     }
   `;
   document.head.appendChild(style);
 
-  // ===================== HUB =====================
-  const hub = document.createElement("div");
-  hub.id = "PORTUGA_HUB";
-  hub.innerHTML = `
-    <div class="pghBlob one"></div>
-    <div class="pghBlob two"></div>
-    <div class="pghHeader">
-      <div class="pghBrand">PORTUGA HUB</div>
-      <div class="pghSubtitle">SELECIONE UMA INTERFACE</div>
-    </div>
-    <div class="pghGrid">
-      <button class="pghTile" data-module="redacao">
-        <span class="pghIcon">✎</span>
-        <span class="pghName">RedaçãoWare</span>
-      </button>
-      <button class="pghTile" data-module="leia">
-        <span class="pghIcon">▤</span>
-        <span class="pghName">LeiaWare</span>
-      </button>
-      <button class="pghTile" data-module="quizizz">
-        <span class="pghIcon">◇</span>
-        <span class="pghName">QuizizzWare</span>
-      </button>
-    </div>
-    <div class="pghFooter">PORTUGA SYSTEMS</div>
-  `;
-  document.body.appendChild(hub);
+  // ===================== TOGGLE FLUTUANTE =====================
+  const toggle = document.createElement("button");
+  toggle.id = "PORTUGA_TOGGLE";
+  toggle.type = "button";
+  toggle.setAttribute("aria-label", "Minimizar/Maximizar Portuga");
+  toggle.innerHTML = `<img src="${ICONE}" alt="">`;
+  toggle.classList.add("pghAura");
+  document.body.appendChild(toggle);
 
-  // ===================== UTILITÁRIOS =====================
-  function pedirApiKey() {
-    const v = prompt("Cole sua chave da OpenRouter (sk-or-v1-...):", apiKey);
-    if (v && v.trim()) {
-      apiKey = v.trim();
-      store.set("apikey", apiKey);
-      notify("API Key salva.");
-    }
+  let hubMinimized = false;
+
+  function setHubMinimized(v) {
+    hubMinimized = v;
+    const alvo = $("PORTUGA_HUB") || $("PORTUGA_MODULE");
+    if (alvo) alvo.classList.toggle("pghMini", v);
   }
 
+  let iconDrag = null, iconMoved = false;
+  toggle.addEventListener("pointerdown", e => {
+    if (e.button !== undefined && e.button !== 0) return;
+    const r = toggle.getBoundingClientRect();
+    iconDrag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top };
+    iconMoved = false;
+    toggle.classList.add("pghPressed");
+    toggle.classList.remove("pghReleased");
+    try { toggle.setPointerCapture(e.pointerId); } catch {}
+    e.preventDefault();
+  });
+
+  toggle.addEventListener("pointermove", e => {
+    if (!iconDrag || e.pointerId !== iconDrag.id) return;
+    const dx = e.clientX - iconDrag.sx, dy = e.clientY - iconDrag.sy;
+    if (Math.abs(dx) > 7 || Math.abs(dy) > 7) iconMoved = true;
+    if (!iconMoved) return;
+    const x = Math.max(0, Math.min(innerWidth - toggle.offsetWidth, e.clientX - iconDrag.ox));
+    const y = Math.max(0, Math.min(innerHeight - toggle.offsetHeight, e.clientY - iconDrag.oy));
+    toggle.style.left = x + "px";
+    toggle.style.top = y + "px";
+    toggle.style.right = "auto";
+    toggle.style.bottom = "auto";
+  });
+
+  function finishIconPointer(e) {
+    if (!iconDrag || e.pointerId !== iconDrag.id) return;
+    const dragged = iconMoved;
+    iconDrag = null; iconMoved = false;
+    toggle.classList.remove("pghPressed");
+    toggle.classList.add("pghReleased");
+    requestAnimationFrame(() => requestAnimationFrame(() => toggle.classList.remove("pghReleased")));
+    if (!dragged) setHubMinimized(!hubMinimized);
+  }
+  toggle.addEventListener("pointerup", finishIconPointer);
+  toggle.addEventListener("pointercancel", () => {
+    iconDrag = null; iconMoved = false;
+    toggle.classList.remove("pghPressed", "pghReleased");
+  });
+  toggle.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); });
+
+  // ===================== NOTIFY =====================
   function notify(msg, ms = 2200) {
     let el = document.querySelector(".pghNotify");
     if (!el) {
@@ -257,9 +463,19 @@
     }, ms);
   }
 
+  // ===================== UTILITÁRIOS =====================
+  function pedirApiKey() {
+    const v = prompt("Cole sua chave da OpenRouter (sk-or-v1-...):", apiKey);
+    if (v && v.trim()) {
+      apiKey = v.trim();
+      store.set("apikey", apiKey);
+      notify("API Key salva.");
+    }
+  }
+
   function lerPagina() {
     const clone = document.body.cloneNode(true);
-    ["#PORTUGA_HUB","#PORTUGA_MODULE",".pghNotify","script","style","noscript","svg","iframe"]
+    ["#PORTUGA_HUB","#PORTUGA_MODULE","#PORTUGA_TOGGLE",".pghNotify","script","style","noscript","svg","iframe"]
       .forEach(sel => clone.querySelectorAll(sel).forEach(el => el.remove()));
     return (clone.innerText || "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 30000);
   }
@@ -356,7 +572,7 @@
         txt = txt.replace(/^```[\w-]*\s*/, "").replace(/\s*```$/, "").trim();
         out.textContent = txt;
         const campo = acharCampo();
-        if (campo) { aplicarTexto(campo, txt); notify("Redação inserida no campo!"); }
+        if (campo) { aplicarTexto(campo, txt); notify("Redação inserida!"); }
         else notify("Redação gerada (copie manualmente).");
       } catch (e) {
         out.textContent = "Erro:\n\n" + e.message;
@@ -392,7 +608,6 @@
     let rodando=false, processando=false;
     let tAnswer=null, tPage=null, tBypass=null;
     let autoAnswer=false, autoPage=false, bypass=false;
-    let tempoPag=1800;
     const respondidas = new Set();
     const buffer = [];
     let ultimaPagina = "";
@@ -429,7 +644,7 @@
       if (!v && tBypass) { clearInterval(tBypass); tBypass=null; }
       setStatus("Timer Bypass: " + (v?"ON":"OFF"));
     });
-    $("lwTempo").onchange = e => tempoPag = parseInt(e.target.value) || 1800;
+    $("lwTempo").onchange = e => { /* tempoPag */ };
 
     $("lwGo").onclick = () => {
       if (rodando) {
@@ -465,7 +680,7 @@
     function lerPaginaLeia() {
       if (temPergunta()) return null;
       const c = document.body.cloneNode(true);
-      c.querySelectorAll('button,input,select,md-icon,svg,md-dialog,md-backdrop,#PORTUGA_HUB,#PORTUGA_MODULE,.pghNotify,[class*="controls"],[class*="toolbar"],[class*="overlay"],[class*="header"],[class*="footer"],[class*="sidebar"],[class*="tts"]').forEach(e => e.remove());
+      c.querySelectorAll('button,input,select,md-icon,svg,md-dialog,md-backdrop,#PORTUGA_HUB,#PORTUGA_MODULE,#PORTUGA_TOGGLE,.pghNotify,[class*="controls"],[class*="toolbar"],[class*="overlay"],[class*="header"],[class*="footer"],[class*="sidebar"],[class*="tts"]').forEach(e => e.remove());
       return (c.innerText || '').split('\n').map(s => s.trim()).filter(Boolean)
         .filter(l => !/^\d+%?$/.test(l)).filter(l => !/^\d+x$/.test(l))
         .filter(l => !/páginas? para terminar/i.test(l)).filter(l => l.length > 2).join('\n').trim();
@@ -930,62 +1145,84 @@
     await wait(200);
   }
 
+  // ===================== HUB =====================
+  function criarHub() {
+    const h = document.createElement("div");
+    h.id = "PORTUGA_HUB";
+    h.innerHTML = `
+      <div class="pghBlob one"></div>
+      <div class="pghBlob two"></div>
+      <div class="pghHeader">
+        <div class="pghBrand">PORTUGA HUB</div>
+        <div class="pghSubtitle">SELECIONE UMA INTERFACE</div>
+      </div>
+      <div class="pghGrid">
+        <button class="pghTile" data-module="redacao">
+          <span class="pghIcon">✎</span>
+          <span class="pghName">RedaçãoWare</span>
+        </button>
+        <button class="pghTile" data-module="leia">
+          <span class="pghIcon">▤</span>
+          <span class="pghName">LeiaWare</span>
+        </button>
+        <button class="pghTile" data-module="quizizz">
+          <span class="pghIcon">◇</span>
+          <span class="pghName">QuizizzWare</span>
+        </button>
+      </div>
+      <div class="pghFooter">PORTUGA SYSTEMS</div>
+    `;
+    document.body.appendChild(h);
+    h.querySelectorAll("[data-module]").forEach(btn => {
+      btn.addEventListener("click", () => openModule(btn.dataset.module));
+    });
+  }
+
   // ===================== ABRIR MÓDULO =====================
   function openModule(name) {
     const titles = { redacao:"REDAÇÃOWARE", leia:"LEIAWARE", quizizz:"QUIZIZZWARE" };
-
-    hub.remove();
-    style.remove();
-
-    const moduleStyle = document.createElement("style");
-    moduleStyle.id = "PORTUGA_MODULE_STYLE";
-    moduleStyle.textContent = `
-      #PORTUGA_MODULE::after {
-        content: ""; position: absolute; top: 0; left: -100%;
-        width: 60%; height: 100%; pointer-events: none;
-        background: linear-gradient(100deg, transparent, #ffffff0b, transparent);
-        animation: pghShine 6s ease-in-out infinite;
-      }
-      @keyframes pghShine { 0%,30% { left: -100%; } 70%,100% { left: 150%; } }
-    `;
-    document.head.appendChild(moduleStyle);
+    $("PORTUGA_HUB")?.remove();
 
     const panel = document.createElement("div");
     panel.id = "PORTUGA_MODULE";
+    panel.dataset.mod = name;
     panel.innerHTML = `
       <div class="pghBlob one"></div>
       <div class="pghBlob two"></div>
       <div class="pghModuleHeader" id="pghModuleDrag">
         <div class="pghModuleTitle">${titles[name]}</div>
-        <button class="pghClose" id="pghClose" title="Fechar">×</button>
+        <button class="pghClose" id="pghClose" title="Voltar ao HUB">×</button>
       </div>
       <div class="pghLine"></div>
     `;
     document.body.appendChild(panel);
 
+    // botão X → volta ao HUB
     $("pghClose").onclick = () => {
       panel.remove();
-      moduleStyle.remove();
+      hubMinimized = false;
+      criarHub();
     };
 
-    // drag do painel
+    // drag pelo header
     const handle = $("pghModuleDrag");
     let drag = null;
     handle.addEventListener("pointerdown", e => {
       if (e.target.closest("button")) return;
       const rect = panel.getBoundingClientRect();
-      drag = { id:e.pointerId, x:e.clientX-rect.left, y:e.clientY-rect.top };
+      drag = { id: e.pointerId, x: e.clientX - rect.left, y: e.clientY - rect.top };
       try { handle.setPointerCapture(e.pointerId); } catch {}
       e.preventDefault();
     });
     handle.addEventListener("pointermove", e => {
-      if (!drag || drag.id!==e.pointerId) return;
-      const x = Math.max(0, Math.min(innerWidth-panel.offsetWidth, e.clientX-drag.x));
-      const y = Math.max(0, Math.min(innerHeight-panel.offsetHeight, e.clientY-drag.y));
-      panel.style.left = x+"px"; panel.style.top = y+"px";
+      if (!drag || drag.id !== e.pointerId) return;
+      const x = Math.max(0, Math.min(innerWidth - panel.offsetWidth, e.clientX - drag.x));
+      const y = Math.max(0, Math.min(innerHeight - panel.offsetHeight, e.clientY - drag.y));
+      panel.style.left = x + "px";
+      panel.style.top = y + "px";
       panel.style.transform = "none";
     });
-    const stopDrag = e => { if (drag && drag.id===e.pointerId) drag = null; };
+    const stopDrag = e => { if (drag && drag.id === e.pointerId) drag = null; };
     handle.addEventListener("pointerup", stopDrag);
     handle.addEventListener("pointercancel", stopDrag);
 
@@ -994,8 +1231,7 @@
     else if (name === "quizizz") abrirQuizizz(panel);
   }
 
-  hub.querySelectorAll("[data-module]").forEach(button => {
-    button.addEventListener("click", () => openModule(button.dataset.module));
-  });
+  // ===================== INICIALIZAR =====================
+  criarHub();
 
 })();
