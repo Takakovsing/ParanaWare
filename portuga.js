@@ -2,25 +2,24 @@
 (() => {
   "use strict";
 
-  // PORTUGA HUB — interface visual
-  // Ordem correta:
+  // PORTUGA HUB — VISUAL
   // 1. RedaçãoWare = Script 1
-  // 2. LeiaWare    = Script 2
+  // 2. LeiaWare = Script 2
   // 3. QuizizzWare = Script 3
 
   document.getElementById("PORTUGA_HUB")?.remove();
-  document.getElementById("PORTUGA_HUB_STYLE")?.remove();
   document.getElementById("PORTUGA_MODULE")?.remove();
+  document.getElementById("PORTUGA_HUB_STYLE")?.remove();
   document.getElementById("PORTUGA_MODULE_STYLE")?.remove();
 
-  const style = document.createElement("style");
-  style.id = "PORTUGA_HUB_STYLE";
+  const css = document.createElement("style");
+  css.id = "PORTUGA_HUB_STYLE";
 
-  style.textContent = `
+  css.textContent = `
     #PORTUGA_HUB, #PORTUGA_MODULE {
       box-sizing: border-box;
       font-family: Arial, sans-serif;
-      color: #fff;
+      color: white;
     }
 
     #PORTUGA_HUB *, #PORTUGA_MODULE * {
@@ -38,7 +37,7 @@
       overflow: hidden;
       border: 1px solid #ffffff35;
       border-radius: 23px;
-      background: rgba(18, 18, 23, .70);
+      background: rgba(18,18,23,.76);
       backdrop-filter: blur(25px) saturate(160%);
       -webkit-backdrop-filter: blur(25px) saturate(160%);
       box-shadow: 0 20px 70px #000a, inset 0 1px 1px #ffffff30;
@@ -55,15 +54,15 @@
       background: conic-gradient(
         from 0deg,
         transparent,
-        #ffffff12,
+        #ffffff18,
         transparent,
         #ffffff20,
         transparent
       );
-      animation: pghLiquid 12s linear infinite;
+      animation: pghRotate 12s linear infinite;
     }
 
-    @keyframes pghLiquid {
+    @keyframes pghRotate {
       to { transform: rotate(360deg); }
     }
 
@@ -74,7 +73,7 @@
       height: 170px;
       border-radius: 50%;
       filter: blur(45px);
-      opacity: .23;
+      opacity: .24;
       pointer-events: none;
       animation: pghFloat 7s ease-in-out infinite alternate;
     }
@@ -93,8 +92,7 @@
     }
 
     @keyframes pghFloat {
-      from { transform: translate(0, 0) scale(.9); }
-      to { transform: translate(35px, 25px) scale(1.25); }
+      to { transform: translate(35px,25px) scale(1.25); }
     }
 
     .pghHeader {
@@ -117,31 +115,30 @@
 
     .pghGrid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(3,minmax(0,1fr));
       gap: 10px;
     }
 
     .pghTile {
-      aspect-ratio: 1 / 1;
+      aspect-ratio: 1;
       min-width: 0;
       border: 1px solid #ffffff30;
       border-radius: 15px;
-      background: linear-gradient(145deg, #ffffff20, #ffffff06);
-      color: #fff;
+      background: linear-gradient(145deg,#ffffff20,#ffffff06);
+      color: white;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       gap: 12px;
       cursor: pointer;
-      transition: .2s ease;
+      transition: .2s;
       -webkit-tap-highlight-color: transparent;
-      box-shadow: inset 0 1px 1px #ffffff20;
     }
 
     .pghTile:active {
       transform: scale(.94);
-      background: #ffffff30;
+      background: #ffffff35;
     }
 
     .pghIcon {
@@ -159,7 +156,6 @@
       font-size: 10px;
       font-weight: 800;
       text-align: center;
-      letter-spacing: .2px;
     }
 
     .pghFooter {
@@ -175,21 +171,19 @@
       z-index: 2147483646;
       top: 50%;
       left: 50%;
-      transform: translate(-50%, -50%);
-      width: min(355px, calc(100vw - 22px));
+      transform: translate(-50%,-50%);
+      width: min(355px,calc(100vw - 22px));
       max-height: calc(100dvh - 30px);
       overflow-y: auto;
       overflow-x: hidden;
       padding: 17px;
       border: 1px solid #ffffff35;
       border-radius: 21px;
-      background: rgba(15, 15, 20, .78);
+      background: rgba(15,15,20,.82);
       backdrop-filter: blur(25px) saturate(160%);
       -webkit-backdrop-filter: blur(25px) saturate(160%);
-      box-shadow: 0 20px 70px #000b, inset 0 1px 1px #ffffff30;
+      box-shadow: 0 20px 70px #000b,inset 0 1px 1px #ffffff30;
       isolation: isolate;
-      scrollbar-width: thin;
-      scrollbar-color: #555 transparent;
     }
 
     .pghModuleHeader {
@@ -222,7 +216,7 @@
     .pghLine {
       height: 1px;
       margin-bottom: 14px;
-      background: linear-gradient(90deg, transparent, #ffffff55, transparent);
+      background: linear-gradient(90deg,transparent,#ffffff55,transparent);
     }
 
     .pghLabel {
@@ -241,24 +235,23 @@
       padding: 10px;
       border: 1px solid #ffffff24;
       border-radius: 10px;
-      background: linear-gradient(135deg, #ffffff1c, #ffffff08);
+      background: linear-gradient(135deg,#ffffff1c,#ffffff08);
       color: #eee;
       font-size: 11px;
       font-weight: bold;
       letter-spacing: .5px;
+      cursor: pointer;
+      transition: .15s;
     }
 
     .pghButton.primary {
-      background: linear-gradient(110deg, #fff, #c7c7d0);
+      background: linear-gradient(110deg,#fff,#c7c7d0);
       color: #111;
     }
 
-    .pghButton:disabled,
-    .pghInput:disabled,
-    .pghArea:disabled,
-    .pghCheck:disabled {
-      opacity: .75;
-      cursor: default;
+    .pghButton:active {
+      transform: scale(.97);
+      filter: brightness(1.3);
     }
 
     .pghInput, .pghArea {
@@ -269,12 +262,17 @@
       border-radius: 9px;
       background: #0005;
       color: #eee;
-      font: 11px Arial, sans-serif;
-      resize: vertical;
+      font: 11px Arial,sans-serif;
+      outline: none;
+    }
+
+    .pghInput:focus, .pghArea:focus {
+      border-color: #ffffff80;
     }
 
     .pghArea {
       min-height: 65px;
+      resize: vertical;
     }
 
     .pghRow {
@@ -293,6 +291,8 @@
 
     .pghCheck {
       accent-color: white;
+      width: 15px;
+      height: 15px;
     }
 
     .pghStatus {
@@ -325,16 +325,15 @@
       text-align: center;
       color: #aaa;
       font-size: 11px;
+      cursor: pointer;
     }
 
-    @media (max-width: 350px) {
-      #PORTUGA_HUB { padding: 15px; }
-      .pghGrid { gap: 7px; }
-      .pghName { font-size: 9px; }
+    .pghImage:active {
+      background: #ffffff18;
     }
   `;
 
-  document.head.appendChild(style);
+  document.head.appendChild(css);
 
   const hub = document.createElement("div");
   hub.id = "PORTUGA_HUB";
@@ -370,103 +369,105 @@
 
   document.body.appendChild(hub);
 
-  const moduleTemplates = {
+  const templates = {
 
     // SCRIPT 1 — REDAÇÃOWARE
     redacao: `
       <span class="pghLabel">CONFIGURAÇÕES</span>
 
-      <button class="pghButton" disabled>API · CONFIGURAÇÃO</button>
+      <button class="pghButton">API · CONFIGURAÇÃO</button>
 
-      <button class="pghButton" disabled>NÍVEL: MÉDIO</button>
+      <span class="pghLabel">TEMA DA REDAÇÃO</span>
+      <input class="pghInput" placeholder="Digite o tema...">
 
-      <button class="pghButton primary" disabled>
-        GERAR REDAÇÃO
-      </button>
+      <span class="pghLabel">NÍVEL</span>
+      <select class="pghInput">
+        <option>Fácil</option>
+        <option selected>Médio</option>
+        <option>Difícil</option>
+      </select>
 
-      <span class="pghLabel">STATUS</span>
-      <div class="pghStatus">Aguardando configuração</div>
+      <span class="pghLabel">CONTEÚDO</span>
+      <textarea class="pghArea" placeholder="Sua redação aparecerá aqui..."></textarea>
+
+      <button class="pghButton primary">GERAR REDAÇÃO</button>
+
+      <div class="pghStatus">Interface visual</div>
     `,
 
     // SCRIPT 2 — LEIAWARE
     leia: `
       <span class="pghLabel">CONFIGURAÇÕES</span>
 
-      <button class="pghButton" disabled>API · CONFIGURAÇÃO</button>
+      <button class="pghButton">API · CONFIGURAÇÃO</button>
 
       <div class="pghRow">
-        <input class="pghCheck" type="checkbox" disabled>
-        <span>AUTO ANSWER</span>
+        <input class="pghCheck" type="checkbox">
+        <span>RESPONDER AUTOMATICAMENTE</span>
       </div>
 
       <div class="pghRow">
-        <input class="pghCheck" type="checkbox" disabled>
-        <span>AUTO NEXT PAGE</span>
+        <input class="pghCheck" type="checkbox">
+        <span>AVANÇAR PÁGINA</span>
       </div>
 
-      <div class="pghRow">
-        <input class="pghCheck" type="checkbox" disabled>
-        <span>TIMER BYPASS</span>
-      </div>
+      <span class="pghLabel">TEMPO POR PÁGINA</span>
+      <input class="pghInput" type="number" value="1800">
 
-      <span class="pghLabel">TEMPO POR PÁGINA (S)</span>
-      <input class="pghInput" type="number" value="1800" disabled>
+      <button class="pghButton primary">INICIAR</button>
 
-      <button class="pghButton primary" disabled>INICIAR</button>
-
-      <div class="pghStatus">Configure e clique INICIAR</div>
+      <div class="pghStatus">Aguardando configuração</div>
       <div class="pghStatus">0 páginas</div>
     `,
 
     // SCRIPT 3 — QUIZIZZWARE
     quizizz: `
       <div class="pghRow">
-        <input class="pghCheck" type="checkbox" checked disabled>
+        <input class="pghCheck" type="checkbox" checked>
         <span>RESPONDER AUTOMATICAMENTE</span>
       </div>
 
-      <span class="pghLabel">FOTO DA QUESTÃO (OPCIONAL)</span>
+      <span class="pghLabel">IMAGEM DA QUESTÃO</span>
 
       <div class="pghImage">
         <div style="font-size:25px;margin-bottom:7px">▧</div>
         ANEXAR FOTO
       </div>
 
-      <span class="pghLabel">ORIENTAÇÃO EXTRA (OPCIONAL)</span>
-      <textarea class="pghArea" disabled
-        placeholder="Ex.: explique os conceitos envolvidos na pergunta..."></textarea>
+      <span class="pghLabel">ORIENTAÇÃO EXTRA</span>
+      <textarea class="pghArea"
+        placeholder="Digite uma orientação..."></textarea>
 
-      <button class="pghButton primary" disabled>
+      <button class="pghButton primary">
         LER E PERGUNTAR À IA
       </button>
 
-      <span class="pghLabel">APLICAR RESPOSTA</span>
+      <span class="pghLabel">RESPOSTA DETECTADA</span>
       <div class="pghResult">
-        Clique em LER E PERGUNTAR À IA para detectar.
+        O resultado aparecerá aqui.
       </div>
 
       <span class="pghLabel">RESULTADO DA IA</span>
-      <textarea class="pghArea" disabled
-        placeholder="A leitura e a análise aparecerão aqui..."></textarea>
+      <textarea class="pghArea"
+        placeholder="Resultado..."></textarea>
 
-      <button class="pghButton" disabled>COPIAR RESULTADO</button>
+      <button class="pghButton">COPIAR RESULTADO</button>
     `
   };
 
-  function openModule(name) {
-    const titles = {
+  function abrirModulo(nome) {
+    const titulos = {
       redacao: "REDAÇÃOWARE",
       leia: "LEIAWARE",
       quizizz: "QUIZIZZWARE"
     };
 
-    // Remove o menu permanentemente.
     hub.remove();
-    style.remove();
+    css.remove();
 
-    const moduleStyle = document.createElement("style");
-    moduleStyle.id = "PORTUGA_MODULE_STYLE";
-    moduleStyle.textContent = `
+    const moduleCss = document.createElement("style");
+    moduleCss.id = "PORTUGA_MODULE_STYLE";
+    moduleCss.textContent = `
       #PORTUGA_MODULE::after {
         content: "";
         position: absolute;
@@ -475,17 +476,17 @@
         width: 60%;
         height: 100%;
         pointer-events: none;
-        background: linear-gradient(100deg, transparent, #ffffff0b, transparent);
+        background: linear-gradient(100deg,transparent,#ffffff0b,transparent);
         animation: pghShine 6s ease-in-out infinite;
       }
 
       @keyframes pghShine {
-        0%, 30% { left: -100%; }
-        70%, 100% { left: 150%; }
+        0%,30% { left: -100%; }
+        70%,100% { left: 150%; }
       }
     `;
 
-    document.head.appendChild(moduleStyle);
+    document.head.appendChild(moduleCss);
 
     const panel = document.createElement("div");
     panel.id = "PORTUGA_MODULE";
@@ -494,26 +495,40 @@
       <div class="pghBlob one"></div>
       <div class="pghBlob two"></div>
 
-      <div class="pghModuleHeader" id="pghModuleDrag">
-        <div class="pghModuleTitle">${titles[name]}</div>
-        <button class="pghClose" id="pghClose" title="Fechar">×</button>
+      <div class="pghModuleHeader" id="pghDrag">
+        <div class="pghModuleTitle">${titulos[nome]}</div>
+        <button class="pghClose" id="pghClose">×</button>
       </div>
 
       <div class="pghLine"></div>
 
-      ${moduleTemplates[name]}
+      ${templates[nome]}
     `;
 
     document.body.appendChild(panel);
 
-    // Fechar remove somente a interface aberta.
-    document.getElementById("pghClose").onclick = () => {
+    // Botão fechar: remove apenas a interface aberta.
+    panel.querySelector("#pghClose").addEventListener("click", () => {
       panel.remove();
-      moduleStyle.remove();
-    };
+      moduleCss.remove();
+    });
 
-    // Arrastar a interface.
-    const handle = document.getElementById("pghModuleDrag");
+    // Os botões internos são clicáveis, mas não executam ações.
+    panel.querySelectorAll(".pghButton, .pghImage").forEach(btn => {
+      btn.addEventListener("click", () => {
+        btn.animate(
+          [
+            { opacity: 1, transform: "scale(1)" },
+            { opacity: .65, transform: "scale(.97)" },
+            { opacity: 1, transform: "scale(1)" }
+          ],
+          { duration: 180 }
+        );
+      });
+    });
+
+    // Arrastar janela pelo cabeçalho.
+    const handle = panel.querySelector("#pghDrag");
     let drag = null;
 
     handle.addEventListener("pointerdown", e => {
@@ -549,18 +564,18 @@
       panel.style.transform = "none";
     });
 
-    const stopDrag = e => {
+    const parar = e => {
       if (drag && drag.id === e.pointerId) drag = null;
     };
 
-    handle.addEventListener("pointerup", stopDrag);
-    handle.addEventListener("pointercancel", stopDrag);
+    handle.addEventListener("pointerup", parar);
+    handle.addEventListener("pointercancel", parar);
   }
 
-  // Um clique abre diretamente a interface selecionada.
-  hub.querySelectorAll("[data-module]").forEach(button => {
-    button.addEventListener("click", () => {
-      openModule(button.dataset.module);
+  // Seleção dos módulos.
+  hub.querySelectorAll("[data-module]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      abrirModulo(btn.dataset.module);
     });
   });
 
